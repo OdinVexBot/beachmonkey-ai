@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BeachMonkey.ai — Pura Beta</title>
 <meta name="description" content="BeachMonkey's next chapter: small-batch AI, brewed on the Washington coast since 2018. Pura Vida. Pura Bebida. Pura Beta.">
-<link rel="icon" href="logo.jpg">
+<link rel="icon" href="badge.jpg">
 <style>
   /* Single-theme by design: an amber CRT is dark, always. */
   :root { --bg:#191512; --amber:#F0A81F; --amber-dim:#9A7231; --cream:#F0E7D2; --green:#8FBE5A; }
@@ -19,9 +19,6 @@
   .dim { color:var(--amber-dim); text-shadow:none; }
   .ok { color:var(--green); }
   .cream { color:var(--cream); }
-  .logo-row { display:flex; align-items:center; gap:1.4rem; margin: 1.2rem 0 1.8rem; flex-wrap:wrap; }
-  .logo-row img { width:110px; height:110px; border-radius:50%; border:5px solid #000;
-                  object-fit:cover; filter: sepia(0.25) saturate(1.1); }
   h1 { font-size: clamp(1.4rem, 5vw, 2rem); margin:0; color:var(--cream);
        text-shadow: 0 0 10px rgba(240,231,210,0.25); }
   h1 .c { color:var(--amber); }
@@ -37,18 +34,28 @@
   table { border-collapse: collapse; width:100%; font-size:0.88rem; }
   td { padding: 0.2rem 0.9rem 0.2rem 0; vertical-align:top; }
   .bar { color: var(--amber-dim); }
+
+  /* Banner hero — intentionally breaks the single-theme-amber rule up top;
+     full color on purpose, then hands off to the CRT console below. */
+  .hero { margin: -2.5rem -1rem 2rem; position:relative; border-bottom:4px solid var(--amber); }
+  .hero img { width:100%; display:block; max-height:340px; object-fit:cover; }
+  .hero-caption { position:absolute; left:50%; bottom:0.9rem; transform:translateX(-50%);
+                  background:rgba(10,8,6,0.55); backdrop-filter:blur(2px);
+                  color:var(--cream); font-size:0.8rem; letter-spacing:0.08em;
+                  padding:0.35rem 0.9rem; border:1px solid rgba(240,231,210,0.35); white-space:nowrap; }
+  .console { border:1px solid var(--amber-dim); background:rgba(0,0,0,0.25); padding:1.4rem 1.6rem 0.4rem; }
 </style>
 </head>
 <body>
 <main>
+  <div class="hero"><img src="banner.jpg" alt="Beach Monkey — Pura Beta"><span class="hero-caption">PURA BETA · EST. 2018</span></div>
+
+  <div class="console">
   <p class="dim">BeachMonkey BIOS v2018.1 … OK<br>mounting /brewery … <span class="ok">archived</span><br>mounting /ai … <span class="ok">ready</span></p>
 
-  <div class="logo-row">
-    <img src="logo.jpg" alt="Beach Monkey badge">
-    <div>
-      <h1>beachmonkey<span class="c">.ai</span></h1>
-      <p style="margin:0" class="cream">// Pura Beta — est. 2018, rebooted 2026</p>
-    </div>
+  <div class="block" style="margin-top:0.4rem">
+    <h1 style="margin-bottom:0.2rem">beachmonkey<span class="c">.ai</span></h1>
+    <p style="margin:0" class="cream">// Pura Beta — est. 2018, rebooted 2026</p>
   </div>
 
   <div class="block">
@@ -90,6 +97,7 @@
 
   <p class="dim">BEACHMONKEY · EST. 2018 · WASHINGTON STATE — site v0.1.0-beta, forever fermenting</p>
   <p class="prompt">next<span class="cursor"></span></p>
+  </div>
 </main>
 </body>
 </html>
