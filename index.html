@@ -44,6 +44,13 @@
                   color:var(--cream); font-size:0.8rem; letter-spacing:0.08em;
                   padding:0.35rem 0.9rem; border:1px solid rgba(240,231,210,0.35); white-space:nowrap; }
   .console { border:1px solid var(--amber-dim); background:rgba(0,0,0,0.25); padding:1.4rem 1.6rem 0.4rem; }
+  .builds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem;margin:.6rem 0 .8rem}
+  .build{display:block;border:1px solid var(--amber-dim);padding:.7rem .9rem;text-decoration:none;color:var(--cream);text-shadow:none;background:rgba(240,168,31,.04)}
+  a.build:hover,a.build:focus-visible{border-color:var(--amber);color:var(--cream)}
+  .build b{color:var(--amber);text-shadow:0 0 8px rgba(240,168,31,.28)}
+  .build small{display:block;margin-top:.35rem;font-size:.78rem;line-height:1.5}
+  .build .tagline{color:var(--amber-dim);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+  .build.teaser{border-style:dashed}
 </style>
 </head>
 <body>
@@ -84,6 +91,15 @@
       <tr><td class="dim">v0.2.x</td><td>small-batch-builds</td><td class="bar">[██░░░░░░░░]</td><td class="dim">in&nbsp;primary</td></tr>
       <tr><td class="dim">v0.3.x</td><td>field-notes</td><td class="bar">[█░░░░░░░░░]</td><td class="dim">recipe&nbsp;stage</td></tr>
     </table>
+  </div>
+
+  <div class="block">
+    <p class="prompt">ls /explore</p>
+    <div class="builds">
+      <a class="build" href="https://github.com/BeachMonkey-AI/WODin"><span class="tagline">live · open source</span><br><b>WODin</b><small>Workout display tool: turns a planned workout into a phone page the athlete logs against.</small></a>
+      <div class="build teaser"><span class="tagline">coming soon</span><br><b>Parley</b><small>The page where an agent hands a plan to a person and gets a structured done signal back.</small></div>
+    </div>
+    <p class="out"><a href="/explore/">cd /explore</a> <span class="dim">— all public builds</span></p>
   </div>
 
   <div class="block">
