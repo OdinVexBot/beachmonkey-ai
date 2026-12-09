@@ -3,110 +3,391 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BeachMonkey.ai — Pura Beta</title>
-<meta name="description" content="BeachMonkey's next chapter: small-batch AI, brewed on the Washington coast since 2018. Pura Vida. Pura Bebida. Pura Beta.">
-<link rel="icon" href="badge.jpg">
+<title>Odin Anderson — Turning edge cases into mechanisms · Beach Monkey</title>
+<meta name="description" content="Designing agentic systems to enhance and amplify your business. Agent tooling at the seams between identity, cloud and AI capability.">
+<meta name="theme-color" content="#03030D">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://beachmonkey.ai/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beachmonkey.ai/">
+<meta property="og:title" content="Odin Anderson — Turning edge cases into mechanisms">
+<meta property="og:description" content="Designing agentic systems to enhance and amplify your business.">
+<meta property="og:image" content="https://beachmonkey.ai/assets/og-image.jpg">
+<meta property="og:image:alt" content="Deep field of distant galaxies above the glowing edge of a planet, with the headline Turning edge cases into mechanisms.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beachmonkey.ai/assets/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  /* Single-theme by design: an amber CRT is dark, always. */
-  :root { --bg:#191512; --amber:#F0A81F; --amber-dim:#9A7231; --cream:#F0E7D2; --green:#8FBE5A; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--amber);
-         font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
-         font-size: 0.95rem; line-height:1.75; display:flex; justify-content:center;
-         padding: 2.5rem 1rem 4rem;
-         text-shadow: 0 0 8px rgba(240,168,31,0.28); }
-  main { width:min(720px,94vw); }
-  .dim { color:var(--amber-dim); text-shadow:none; }
-  .ok { color:var(--green); }
-  .cream { color:var(--cream); }
-  h1 { font-size: clamp(1.4rem, 5vw, 2rem); margin:0; color:var(--cream);
-       text-shadow: 0 0 10px rgba(240,231,210,0.25); }
-  h1 .c { color:var(--amber); }
-  .block { margin: 1.6rem 0; }
-  .prompt::before { content: "$ "; color: var(--amber-dim); }
-  .out { color: var(--cream); text-shadow:none; }
-  .cursor { display:inline-block; width:0.6em; height:1.1em; background:var(--amber);
-            vertical-align:text-bottom; animation: blink 1.1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity:0; } }
-  @media (prefers-reduced-motion: reduce) { .cursor { animation:none; } }
-  a { color: var(--amber); text-decoration-color: var(--amber-dim); }
-  a:hover, a:focus-visible { color: var(--cream); outline:none; }
-  table { border-collapse: collapse; width:100%; font-size:0.88rem; }
-  td { padding: 0.2rem 0.9rem 0.2rem 0; vertical-align:top; }
-  .bar { color: var(--amber-dim); }
+:root{
+  --void:#03030D; --deep:#0A0B1E; --panel:#0E1030; --violet:#7C5CFF; --violet-h:#9B84FF; --btn:#6A4BF0;
+  --teal:#5EEAD4; --limb:#E0E4EB; --nebula:#5B4882; --rim:#5B8FA5; --ink:#F3F5FF; --muted:#C9CFE8; --amber:#F0A81F;
+  --line:rgba(224,228,235,.14); --max:1160px;
+  --f-head:"Orbitron",system-ui,sans-serif; --f-body:"Exo 2",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--void);padding:.5rem 1rem;z-index:100;border-radius:6px}
+.skip:focus{left:8px}
+.wrap{width:min(var(--max),100% - 3rem);margin-inline:auto}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--teal);margin:0 0 1rem}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;line-height:1.15;margin:0}
+h2{font-size:clamp(1.55rem,3.4vw,2.35rem);letter-spacing:.01em}
+.lead{color:var(--muted);font-size:1.2rem;max-width:46rem}
 
-  /* Banner hero — intentionally breaks the single-theme-amber rule up top;
-     full color on purpose, then hands off to the CRT console below. */
-  .hero { margin: -2.5rem -1rem 2rem; position:relative; border-bottom:4px solid var(--amber); }
-  .hero img { width:100%; display:block; max-height:340px; object-fit:cover; }
-  .hero-caption { position:absolute; left:50%; bottom:0.9rem; transform:translateX(-50%);
-                  background:rgba(10,8,6,0.55); backdrop-filter:blur(2px);
-                  color:var(--cream); font-size:0.8rem; letter-spacing:0.08em;
-                  padding:0.35rem 0.9rem; border:1px solid rgba(240,231,210,0.35); white-space:nowrap; }
-  .console { border:1px solid var(--amber-dim); background:rgba(0,0,0,0.25); padding:1.4rem 1.6rem 0.4rem; }
-  .snap{display:block;margin:.6rem 0 .8rem;border:1px solid var(--amber-dim)}
-  .snap:hover,.snap:focus-visible{border-color:var(--amber)}
-  .snap img{display:block;width:100%;height:auto}
+/* placeholder marker — deliberately loud so it is never mistaken for final copy */
+.ph{display:inline-block;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;color:var(--amber);border:1px dashed var(--amber);border-radius:4px;padding:.05rem .4rem;margin-right:.5rem;vertical-align:.12em;white-space:nowrap}
+
+/* drifting star dust (decorative) */
+.stars{position:fixed;inset:-50% -50%;z-index:0;pointer-events:none;opacity:.55;
+  background-image:
+   radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent 60%),
+   radial-gradient(1px 1px at 90px 140px,#cfd6ff,transparent 60%),
+   radial-gradient(1.4px 1.4px at 180px 70px,#fff,transparent 60%),
+   radial-gradient(1px 1px at 250px 210px,#b9a8ff,transparent 60%),
+   radial-gradient(1px 1px at 330px 120px,#9ff3e6,transparent 60%),
+   radial-gradient(1.2px 1.2px at 60px 260px,#fff,transparent 60%),
+   radial-gradient(1px 1px at 300px 300px,#fff,transparent 60%);
+  background-size:380px 340px;animation:drift 240s linear infinite}
+@keyframes drift{to{transform:translate3d(-380px,-340px,0)}}
+@media (prefers-reduced-motion:reduce){.stars,.brand .ring{animation:none}html{scroll-behavior:auto}}
+main,header,footer{position:relative;z-index:1}
+
+/* nav */
+.nav{position:absolute;top:0;left:0;right:0;z-index:20;padding:1.4rem 0}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:51px;height:51px;flex:none;overflow:visible}
+/* rings wobble slowly, each on its own rhythm so they never move in lock-step */
+.brand .ring{transform-box:view-box;transform-origin:32px 32px}
+.brand .ring-a{transform:rotate(-28deg);animation:wobble-a 6s ease-in-out infinite}
+.brand .ring-b{transform:rotate(28deg);animation:wobble-b 8s ease-in-out infinite}
+@keyframes wobble-a{
+  0%,100%{transform:rotate(-28deg) scaleY(1)}
+  25%{transform:rotate(-20deg) scaleY(.8)}
+  50%{transform:rotate(-31deg) scaleY(1.12)}
+  75%{transform:rotate(-24deg) scaleY(.92)}}
+@keyframes wobble-b{
+  0%,100%{transform:rotate(28deg) scaleY(1)}
+  30%{transform:rotate(35deg) scaleY(1.1)}
+  60%{transform:rotate(22deg) scaleY(.82)}
+  80%{transform:rotate(30deg) scaleY(.95)}}
+.brand b{display:block;font-family:var(--f-head);font-weight:700;font-size:1.02rem;letter-spacing:.14em;line-height:1.1}
+.brand small{display:block;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.34em;color:var(--teal);margin-top:.2rem}
+.nav .pill{flex:none;font-family:var(--f-mono);font-size:.82rem;color:var(--ink);text-decoration:none;letter-spacing:.03em;border:1px solid rgba(224,228,235,.55);border-radius:999px;padding:.45rem 1.05rem;background:rgba(3,3,13,.35)}
+.nav .pill:hover{color:var(--teal);border-color:var(--teal)}
+
+/* hero */
+.hero{position:relative;min-height:max(100svh,700px);display:flex;align-items:center;isolation:isolate;overflow:hidden}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(3,3,13,.92) 0%,rgba(3,3,13,.78) 30%,rgba(3,3,13,.12) 58%,rgba(3,3,13,0) 100%),
+  linear-gradient(180deg,rgba(3,3,13,.7) 0%,rgba(3,3,13,0) 22%,rgba(3,3,13,0) 80%,rgba(3,3,13,.9) 100%)}
+.hero .wrap{padding:8rem 0 5rem}
+.hero h1{font-size:clamp(2.1rem,5.2vw,4.1rem);letter-spacing:.005em;max-width:15em;text-shadow:0 2px 30px rgba(3,3,13,.8)}
+.hero h1 em{font-style:normal;color:var(--violet-h);display:block}
+.tagline{font-size:clamp(1.1rem,1.8vw,1.4rem);color:var(--muted);max-width:25em;margin:1.6rem 0 2.2rem;text-shadow:0 1px 18px rgba(3,3,13,.9)}
+.btns{display:flex;flex-wrap:wrap;gap:1rem}
+.btn{display:inline-block;font-family:var(--f-mono);font-weight:500;font-size:.9rem;letter-spacing:.03em;text-decoration:none;padding:.85rem 1.5rem;border-radius:999px;border:1px solid transparent;transition:transform .2s,background .2s,border-color .2s}
+.btn.primary{background:var(--btn);color:#fff;box-shadow:0 0 34px rgba(124,92,255,.38)}
+.btn.primary:hover{background:var(--violet);color:#fff;transform:translateY(-1px)}
+.btn.ghost{background:rgba(3,3,13,.35);color:var(--ink);border-color:rgba(224,228,235,.5)}
+.btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
+.sec-head{margin-bottom:3rem;max-width:48rem}
+
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.card{background:linear-gradient(180deg,rgba(20,26,56,.62),rgba(10,11,30,.62));border:1px solid var(--line);border-radius:14px;padding:1.8rem;position:relative;backdrop-filter:blur(4px)}
+.card::before{content:"";position:absolute;left:1.5rem;right:1.5rem;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--rim),var(--limb),var(--rim),transparent);opacity:.7}
+.pillar .ico{width:44px;height:44px;margin-bottom:1.2rem}
+.pillar h3{font-size:1.15rem;letter-spacing:.04em;margin-bottom:.8rem}
+.pillar p{margin:.4rem 0;color:var(--muted);font-size:1rem}
+.quote{margin:3.5rem 0 0;padding:2rem clamp(1.4rem,4vw,3rem);border-left:3px solid var(--violet);background:linear-gradient(90deg,rgba(91,72,130,.28),transparent)}
+.quote p{font-family:var(--f-head);font-size:clamp(1.05rem,2vw,1.45rem);line-height:1.5;margin:0;color:var(--ink)}
+.quote cite{display:block;margin-top:1rem;font-family:var(--f-mono);font-style:normal;font-size:.78rem;letter-spacing:.1em;color:var(--teal)}
+
+
+/* about */
+/* soft panel glow behind the content sections */
+#what,#about,#contact{background:linear-gradient(180deg,transparent,rgba(14,16,48,.55),transparent)}
+.about{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.about p{color:var(--muted);margin:0 0 1.1rem}
+.about p b{color:var(--ink);font-weight:600}
+/* career timeline: hover / focus / tap moves the cyan highlight and opens that chapter's details */
+.timeline{list-style:none;margin:0;padding:0 0 0 1.4rem;border-left:1px solid var(--line)}
+.timeline li{position:relative;padding:0 0 1.1rem 0;color:var(--muted)}
+.timeline li::before{content:"";position:absolute;left:-1.4rem;top:1rem;width:9px;height:9px;transform:translateX(-4px);border-radius:50%;background:var(--void);border:2px solid var(--violet-h);transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.timeline li.active::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 14px var(--teal);transform:translateX(-4px) scale(1.25)}
+.tl-btn{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:.45rem .9rem .45rem 1.2rem;border-radius:10px;color:var(--muted);border:1px solid transparent;transition:background .25s,border-color .25s,color .25s}
+.tl-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.timeline b{display:block;color:var(--ink);font-family:var(--f-mono);font-weight:500;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;transition:color .25s}
+.timeline li.active .tl-btn{background:rgba(94,234,212,.07);border-color:rgba(94,234,212,.35);color:var(--ink)}
+.timeline li.active b{color:var(--teal)}
+.tl-pop{font-size:.95rem;line-height:1.55;color:var(--muted)}
+.tl-pop h4{margin:0 0 .5rem;font-family:var(--f-head);font-size:.95rem;letter-spacing:.04em;color:var(--ink)}
+.tl-pop ul{margin:0;padding-left:1.1rem}
+.tl-pop li{padding:0 0 .35rem;color:var(--muted)}
+.tl-pop li::before{content:none}
+.tl-pop .role{display:block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.6rem}
+/* wide screens: details float as a card to the left of the line, over the bio column */
+@media (min-width:981px){
+  .tl-pop{position:absolute;right:calc(100% + 2.8rem);top:-.4rem;width:min(25rem,40vw);z-index:5;padding:1.2rem 1.4rem;border-radius:14px;
+    background:linear-gradient(180deg,rgba(20,26,56,.97),rgba(10,11,30,.97));border:1px solid rgba(94,234,212,.4);box-shadow:0 18px 50px rgba(3,3,13,.7),0 0 30px rgba(94,234,212,.12);
+    opacity:0;visibility:hidden;transform:translateX(10px);transition:opacity .22s,transform .22s,visibility 0s .22s}
+  .tl-pop::after{content:"";position:absolute;right:-7px;top:1.25rem;width:12px;height:12px;background:rgba(15,18,42,.97);border-top:1px solid rgba(94,234,212,.4);border-right:1px solid rgba(94,234,212,.4);transform:rotate(45deg)}
+  .timeline li.open .tl-pop{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .22s}
+}
+/* narrow screens: details expand in place under the chapter */
+@media (max-width:980px){
+  .tl-pop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .tl-pop>div{overflow:hidden;padding:0 .9rem 0 1.2rem}
+  .timeline li.open .tl-pop{grid-template-rows:1fr}
+  .timeline li.open .tl-pop>div{padding-top:.7rem}
+}
+@media (prefers-reduced-motion:reduce){.tl-pop,.tl-btn,.timeline li::before{transition:none!important}}
+
+/* contact */
+.contact{padding:0;border-top:1px solid var(--line);isolation:isolate;overflow:hidden}
+.contact .wrap{padding:clamp(4.5rem,9vw,7rem) 0}
+.contact h2{margin-bottom:1rem}
+.contact p{max-width:34rem;color:var(--muted);margin:0 0 2rem}
+.mail{font-family:var(--f-head);font-size:clamp(1.15rem,2.6vw,1.7rem);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--violet-h);padding-bottom:.15rem;word-break:break-all}
+.mail:hover{color:var(--teal);border-color:var(--teal)}
+
+footer{border-top:1px solid var(--line);padding:2.2rem 0;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);background:var(--void)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center}
+
+@media (max-width:980px){
+  .pillars{grid-template-columns:1fr}
+  .about{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .brand b{font-size:.9rem}
+  .eyebrow{letter-spacing:.14em;font-size:.72rem}
+  .hero h1{font-size:1.8rem}
+  .hero{align-items:flex-end;min-height:max(100svh,720px)}
+  .hero-img{object-position:50% 50%;height:62%;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+  .hero::before{background:linear-gradient(180deg,rgba(3,3,13,.55) 0%,rgba(3,3,13,0) 18%,rgba(3,3,13,0) 30%,rgba(3,3,13,.88) 62%,rgba(3,3,13,.97) 100%)}
+  .hero .wrap{padding:7rem 0 4.5rem}
+  .wrap{width:min(var(--max),100% - 2.4rem)}
+}
 </style>
 </head>
 <body>
-<main>
-  <div class="hero"><img src="banner.jpg" alt="Beach Monkey — Pura Beta"><span class="hero-caption">PURA BETA · EST. 2018</span></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="stars" aria-hidden="true"></div>
 
-  <div class="console">
-  <p class="dim">BeachMonkey BIOS v2018.1 … OK<br>mounting /brewery … <span class="ok">archived</span><br>mounting /ai … <span class="ok">ready</span></p>
-
-  <div class="block" style="margin-top:0.4rem">
-    <h1 style="margin-bottom:0.2rem">beachmonkey<span class="c">.ai</span></h1>
-    <p style="margin:0" class="cream">// Pura Beta — est. 2018, rebooted 2026</p>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Odin Anderson, Beach Monkey — home">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g stroke-width="3"><ellipse class="ring ring-a" cx="32" cy="32" rx="26" ry="10" stroke="#5EEAD4"/><ellipse class="ring ring-b" cx="32" cy="32" rx="26" ry="10" stroke="#9B84FF"/></g><circle cx="32" cy="32" r="5" fill="#E0E4EB"/></svg>
+      <span><b>ODIN ANDERSON</b><small>BEACH MONKEY</small></span>
+    </a>
+    <a class="pill" href="#contact">Contact</a>
   </div>
+</header>
 
-  <div class="block">
-    <p class="prompt">history --brand</p>
-    <table class="out">
-      <tr><td class="dim">2018</td><td>Pura Vida <span class="dim">— the vibe</span></td></tr>
-      <tr><td class="dim">2018–25</td><td>Pura Bebida <span class="dim">— the brewery years</span></td></tr>
-      <tr><td class="dim">2026→</td><td><b>Pura Beta</b> <span class="dim">— the AI chapter</span></td></tr>
-    </table>
-  </div>
+<main id="main">
+  <!-- 1. HERO -->
+  <section class="hero" id="top" aria-labelledby="h-hero" style="padding:0">
+    <picture>
+      <source media="(max-width:720px)" srcset="assets/hero-mobile.webp">
+      <source media="(min-width:1921px)" srcset="assets/hero-2560.webp">
+      <img class="hero-img" src="assets/hero-1920.webp" width="1920" height="1080" fetchpriority="high" alt="A deep field of distant galaxies and stars above the curved, softly glowing edge of a violet planet.">
+    </picture>
+    <div class="wrap">
+      <p class="eyebrow">AI explorer · Evangelist · Builder</p>
+      <h1 id="h-hero">Turning edge cases <em>into mechanisms.</em></h1>
+      <p class="tagline">Designing agentic systems to enhance and amplify your business.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://beachmonkey.ai/explore">Explore the builds</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/odinanderson/" target="_blank" rel="noopener">About Odin</a>
+      </div>
+    </div>
+  </section>
 
-  <div class="block">
-    <p class="prompt">cat MANIFESTO.md</p>
-    <p class="out">Started as a brewery: small batches, salt air, no hurry. The beer
-    taught the only process worth keeping — good ingredients, patient fermentation,
-    generous sharing. After decades shipping software at planetary scale, the founder
-    is trading the campus badge for the beach and pointing the brand at AI. Same
-    monkey. Different ferment. Everything here ships as a beta. That's not a
-    disclaimer — it's the philosophy.</p>
-  </div>
+  <!-- 2. WHAT I DO -->
+  <section id="what" aria-labelledby="h-what">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">What I do</p>
+        <h2 id="h-what">Practical AI for small businesses.</h2>
+        <p class="lead">AI is the newest wave, and like every wave before it, the value goes to the people who learn to put it to work. Odin explores what&rsquo;s new, explains what&rsquo;s real, and builds what helps, so small businesses can get the value without the hype.</p>
+      </div>
+      <div class="pillars">
+        <article class="card pillar">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M30.5 17.5l-4 9-9 4 4-9z" stroke="#5EEAD4"/><circle cx="24" cy="24" r="1.6" fill="#5EEAD4" stroke="none"/></svg>
+          <h3>AI explorer</h3>
+          <p>Hands-on with the newest models and agent tools, testing what actually works so you don&rsquo;t have to sort the signal from the noise yourself.</p>
+          <p>Builds ship as betas, tested in public at <a href="https://beachmonkey.ai/explore">/explore</a>.</p>
+        </article>
+        <article class="card pillar">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><path d="M8 12h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H20l-8 7v-7H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M13 20h16M13 25h10" stroke="#5EEAD4"/><path d="M42 9l2-2M42 17h3M41 4l1-2"/></svg>
+          <h3>AI evangelist</h3>
+          <p>Plain-language guidance on what AI can and can&rsquo;t do for your business today, where it&rsquo;s worth starting, and where it isn&rsquo;t.</p>
+          <p>Thirty-five years of helping people get value from the last new thing.</p>
+        </article>
+        <article class="card pillar">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="5" fill="#5EEAD4" stroke="none"/><circle cx="8" cy="12" r="3.5"/><circle cx="40" cy="12" r="3.5"/><circle cx="8" cy="36" r="3.5"/><circle cx="40" cy="36" r="3.5"/><path d="M11 14l9 7M37 14l-9 7M11 34l9-7M37 34l-9-7"/></svg>
+          <h3>Practical agentic systems</h3>
+          <p>Agents sized for a small business: they carry a real workflow from start to finish, with the hand-offs and approvals it actually needs.</p>
+          <p>Built on decades of identity, cloud and sovereign-scale systems, so trust and access are designed in, not bolted on.</p>
+        </article>
+      </div>
+      <blockquote class="quote">
+        <p>&ldquo;Turning edge cases into mechanisms, exception paths into standards, one-off solutions into durable platform capability.&rdquo;</p>
+        <cite>— Odin Anderson, retirement post on LinkedIn, June 2026</cite>
+      </blockquote>
+    </div>
+  </section>
 
-  <div class="block">
-    <p class="prompt">brew status --fermenting</p>
-    <table class="out">
-      <tr><td class="dim">v0.1.x</td><td>house-agents</td><td class="bar">[███░░░░░░░]</td><td class="dim">conditioning</td></tr>
-      <tr><td class="dim">v0.2.x</td><td>small-batch-builds</td><td class="bar">[██░░░░░░░░]</td><td class="dim">in&nbsp;primary</td></tr>
-      <tr><td class="dim">v0.3.x</td><td>field-notes</td><td class="bar">[█░░░░░░░░░]</td><td class="dim">recipe&nbsp;stage</td></tr>
-    </table>
-  </div>
+  <!-- 3. ABOUT -->
+  <section id="about" aria-labelledby="h-about">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">About</p>
+        <h2 id="h-about" style="margin-bottom:1.6rem">Always building on the boundaries.</h2>
+        <p>For thirty-five years, Odin has been near the front of almost every technology wave: <b>personal computing</b>, <b>LANs, WANs and Internet services</b>, <b>enterprise services</b>, <b>global and sovereign cloud</b>, and now <b>AI and agentic systems</b>.</p>
+        <p>Every wave arrives at a boundary, between what worked yesterday and what is possible next. That boundary is where he does his best work: 23 years at Microsoft across identity, cloud and AI, after earlier chapters in medical IT, telecommunications and consulting.</p>
+        <p>The technology changes with every wave. The joy doesn&rsquo;t: <b>helping people, communities and businesses actually realize the value</b> of something new, not just watch it arrive.</p>
+      </div>
+      <!-- Newest first. Each chapter maps to a LinkedIn experience entry; add more <li> blocks in the same shape as needed. -->
+      <ol class="timeline" id="timeline" aria-label="Career chapters, newest first">
+        <li class="now active">
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-1"><b>2026</b>Retires from Microsoft</button>
+          <div class="tl-pop" id="tl-1" role="region" aria-label="2026: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Retires from Microsoft</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-2"><b>2025</b>Sole focus is AI and Copilot</button>
+          <div class="tl-pop" id="tl-2" role="region" aria-label="2025: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Sole focus is AI and Copilot</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-3"><b>2015</b>Deploy M365 to China and other sovereign clouds</button>
+          <div class="tl-pop" id="tl-3" role="region" aria-label="2015: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Deploy M365 to China and other sovereign clouds</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-4"><b>2004</b>Begins building what would become M365</button>
+          <div class="tl-pop" id="tl-4" role="region" aria-label="2004: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Begins building what would become M365</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-5"><b>2003</b>Joins Microsoft in identity systems</button>
+          <div class="tl-pop" id="tl-5" role="region" aria-label="2003: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Joins Microsoft in identity systems</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-6"><b>1999</b>Launches eVolved Solutions</button>
+          <div class="tl-pop" id="tl-6" role="region" aria-label="1999: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Launches eVolved Solutions</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-7"><b>1995</b>Joins TDS to bring the Internet to businesses</button>
+          <div class="tl-pop" id="tl-7" role="region" aria-label="1995: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Joins TDS to bring the Internet to businesses</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-8"><b>1991</b>Joins UW Hospitals &amp; Clinics to deploy departmental PC WAN/LANs</button>
+          <div class="tl-pop" id="tl-8" role="region" aria-label="1991: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Joins UW Hospitals &amp; Clinics to deploy departmental PC WAN/LANs</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-  <div class="block">
-    <p class="prompt">ls /explore</p>
-    <a class="snap" href="/explore/"><img src="explore-snapshot.jpg" width="1200" height="1267" loading="lazy" alt="Explore: the public builds catalog at beachmonkey.ai/explore"></a>
-    <p class="out"><a href="/explore/">cd /explore</a> <span class="dim">— all public builds</span></p>
-  </div>
-
-  <div class="block">
-    <p class="prompt">ls /connect</p>
-    <p class="out">
-      <a href="https://www.linkedin.com/in/odinanderson/">founder.link</a> ·
-      <a href="https://www.instagram.com/beachmonkey.beer/">brewery-years.gram</a> ·
-      <a href="mailto:hello@beachmonkey.ai">say-hi.mail</a>
-    </p>
-  </div>
-
-  <p class="dim">BEACHMONKEY · EST. 2018 · WASHINGTON STATE — site v0.1.0-beta, forever fermenting</p>
-  <p class="prompt">next<span class="cursor"></span></p>
-  </div>
+  <!-- 4. CONTACT -->
+  <section class="contact" id="contact" aria-labelledby="h-contact">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h2 id="h-contact">What could AI do for your business?</h2>
+      <p>Curious, stuck, or ready to build: it starts with a conversation. Bring the task that eats your week, and let&rsquo;s find out where AI can actually help.</p>
+      <a class="mail" href="mailto:Odin@BeachMonkey.ai">Odin@BeachMonkey.ai</a>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Odin Anderson · Beach Monkey</span>
+  </div>
+</footer>
+<script>
+
+  // Career timeline: hover (mouse), focus (keyboard) or tap moves the highlight and opens details.
+  // Leaving the timeline returns the highlight to the current chapter.
+  (function(){
+    var tl=document.getElementById('timeline'); if(!tl) return;
+    var items=[].slice.call(tl.children), home=tl.querySelector('li.now');
+    function set(li,open){
+      items.forEach(function(x){
+        var on=x===li;
+        x.classList.toggle('active',on);
+        x.classList.toggle('open',on&&open);
+        x.querySelector('.tl-btn').setAttribute('aria-expanded',String(on&&open));
+      });
+    }
+    function reset(){set(home,false)}
+    var hoverable=window.matchMedia('(hover:hover) and (pointer:fine)');
+    var lastScroll=0; window.addEventListener('scroll',function(){lastScroll=Date.now()},{passive:true});
+    items.forEach(function(li){
+      var btn=li.querySelector('.tl-btn');
+      var pressing=false; // focus that comes from a tap/click is handled by the click handler instead
+      // mousemove (not mouseenter) so cards don't flash open as the page scrolls under a still cursor
+      li.addEventListener('mousemove',function(){
+        if(hoverable.matches && Date.now()-lastScroll>150 && !li.classList.contains('open')) set(li,true);
+      });
+      btn.addEventListener('pointerdown',function(){pressing=true});
+      btn.addEventListener('focus',function(){if(!pressing) set(li,true)});
+      btn.addEventListener('pointerup',function(){setTimeout(function(){pressing=false},0)});
+      btn.addEventListener('click',function(){
+        if(hoverable.matches) return; // mouse users already opened it on hover
+        set(li,!li.classList.contains('open'));
+      });
+    });
+    tl.addEventListener('mouseleave',function(){
+      if(!hoverable.matches) return;
+      if(tl.contains(document.activeElement)) document.activeElement.blur();
+      reset();
+    });
+    tl.addEventListener('focusout',function(e){if(!tl.contains(e.relatedTarget)) reset()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&tl.querySelector('li.open')){reset();}});
+  })();
+</script>
 </body>
 </html>
