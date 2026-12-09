@@ -83,15 +83,11 @@ main,header,footer{position:relative;z-index:1}
   80%{transform:rotate(30deg) scaleY(.95)}}
 .brand b{display:block;font-family:var(--f-head);font-weight:700;font-size:1.02rem;letter-spacing:.14em;line-height:1.1}
 .brand small{display:block;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.34em;color:var(--teal);margin-top:.2rem}
-.links{display:flex;align-items:center;gap:1.7rem;list-style:none;margin:0;padding:0}
-.links a{font-family:var(--f-mono);font-size:.82rem;color:var(--ink);text-decoration:none;letter-spacing:.03em;padding:.4rem 0}
-.links a:hover{color:var(--teal)}
-.links a.pill{border:1px solid rgba(224,228,235,.55);border-radius:999px;padding:.45rem 1.05rem}
-.links a.pill:hover{border-color:var(--teal)}
-.menu-btn{display:none;background:rgba(3,3,13,.6);color:var(--ink);border:1px solid rgba(224,228,235,.45);border-radius:999px;font-family:var(--f-mono);font-size:.8rem;padding:.5rem 1rem;cursor:pointer}
+.nav .pill{flex:none;font-family:var(--f-mono);font-size:.82rem;color:var(--ink);text-decoration:none;letter-spacing:.03em;border:1px solid rgba(224,228,235,.55);border-radius:999px;padding:.45rem 1.05rem;background:rgba(3,3,13,.35)}
+.nav .pill:hover{color:var(--teal);border-color:var(--teal)}
 
 /* hero */
-.hero{position:relative;min-height:max(100svh,700px);display:flex;align-items:center;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero{position:relative;min-height:max(100svh,700px);display:flex;align-items:center;isolation:isolate;overflow:hidden}
 .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;z-index:-2}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
   linear-gradient(90deg,rgba(3,3,13,.92) 0%,rgba(3,3,13,.78) 30%,rgba(3,3,13,.12) 58%,rgba(3,3,13,0) 100%),
@@ -106,7 +102,6 @@ main,header,footer{position:relative;z-index:1}
 .btn.primary:hover{background:var(--violet);color:#fff;transform:translateY(-1px)}
 .btn.ghost{background:rgba(3,3,13,.35);color:var(--ink);border-color:rgba(224,228,235,.5)}
 .btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
-.scroll-cue{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.3em;color:var(--muted);text-decoration:none}
 
 section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
 .sec-head{margin-bottom:3rem;max-width:48rem}
@@ -182,20 +177,12 @@ section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
 
 footer{border-top:1px solid var(--line);padding:2.2rem 0;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);background:var(--void)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center}
-footer a{color:var(--muted)}
-footer a:hover{color:var(--teal)}
-footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
 
 @media (max-width:980px){
   .pillars{grid-template-columns:1fr}
   .about{grid-template-columns:1fr}
 }
 @media (max-width:720px){
-  .menu-btn{display:block}
-  .links{display:none;position:absolute;top:100%;left:1.5rem;right:1.5rem;flex-direction:column;align-items:stretch;gap:0;background:rgba(10,11,30,.96);border:1px solid var(--line);border-radius:14px;padding:.6rem 1.2rem}
-  .links.open{display:flex}
-  .links a{display:block;padding:.8rem 0}
-  .links a.pill{border:0;border-radius:0;padding:.8rem 0;color:var(--teal)}
   .brand b{font-size:.9rem}
   .eyebrow{letter-spacing:.14em;font-size:.72rem}
   .hero h1{font-size:1.8rem}
@@ -203,7 +190,6 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
   .hero-img{object-position:50% 50%;height:62%;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
   .hero::before{background:linear-gradient(180deg,rgba(3,3,13,.55) 0%,rgba(3,3,13,0) 18%,rgba(3,3,13,0) 30%,rgba(3,3,13,.88) 62%,rgba(3,3,13,.97) 100%)}
   .hero .wrap{padding:7rem 0 4.5rem}
-  .scroll-cue{display:none}
   .contact::before{background:linear-gradient(180deg,rgba(3,3,13,.92),rgba(3,3,13,.75))}
   .wrap{width:min(var(--max),100% - 2.4rem)}
 }
@@ -219,13 +205,7 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g stroke-width="3"><ellipse class="ring ring-a" cx="32" cy="32" rx="26" ry="10" stroke="#5EEAD4"/><ellipse class="ring ring-b" cx="32" cy="32" rx="26" ry="10" stroke="#9B84FF"/></g><circle cx="32" cy="32" r="5" fill="#E0E4EB"/></svg>
       <span><b>ODIN ANDERSON</b><small>BEACH MONKEY</small></span>
     </a>
-    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="links">Menu</button>
-    <ul class="links" id="links">
-      <li><a href="https://beachmonkey.ai/explore">Explore</a></li>
-      <li><a href="#what">Agent tooling</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a class="pill" href="#contact">Contact</a></li>
-    </ul>
+    <a class="pill" href="#contact">Contact</a>
   </div>
 </header>
 
@@ -246,7 +226,6 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
         <a class="btn ghost" href="https://www.linkedin.com/in/odinanderson/" target="_blank" rel="noopener">About Odin</a>
       </div>
     </div>
-    <a class="scroll-cue" href="#what" aria-label="Scroll to what I do">SCROLL</a>
   </section>
 
   <!-- 2. WHAT I DO -->
@@ -300,9 +279,10 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
     <div class="wrap about">
       <div>
         <p class="eyebrow">About</p>
-        <h2 id="h-about" style="margin-bottom:1.6rem">23 years at the boundaries.</h2>
-        <p><b>23 years at Microsoft</b> working at the boundaries of identity, cloud and AI, after earlier chapters in medical IT, telecommunications and consulting. Odin retired in June 2026 and now builds agent tooling.</p>
-        <p>The thread through all of it is the boundary: identity, cloud and AI capability, and the exceptions that live where they meet.</p>
+        <h2 id="h-about" style="margin-bottom:1.6rem">Always building on the boundaries.</h2>
+        <p>For thirty-five years, Odin has been near the front of almost every technology wave: <b>personal computing</b>, <b>LANs, WANs and Internet services</b>, <b>enterprise services</b>, <b>global and sovereign cloud</b>, and now <b>AI and agentic systems</b>.</p>
+        <p>Every wave arrives at a boundary, between what worked yesterday and what is possible next. That boundary is where he does his best work: 23 years at Microsoft across identity, cloud and AI, after earlier chapters in medical IT, telecommunications and consulting.</p>
+        <p>The technology changes with every wave. The joy doesn&rsquo;t: <b>helping people, communities and businesses actually realize the value</b> of something new, not just watch it arrive.</p>
       </div>
       <!-- Newest first. Each chapter maps to a LinkedIn experience entry; add more <li> blocks in the same shape as needed. -->
       <ol class="timeline" id="timeline" aria-label="Career chapters, newest first">
@@ -389,13 +369,9 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <span>© 2026 Odin Anderson · Beach Monkey</span>
-    <nav aria-label="Footer"><a href="https://beachmonkey.ai/explore">Explore</a><a href="https://www.linkedin.com/in/odinanderson/">LinkedIn</a><a href="mailto:Odin@BeachMonkey.ai">Odin@BeachMonkey.ai</a></nav>
   </div>
 </footer>
 <script>
-  var b=document.getElementById('menu-btn'),l=document.getElementById('links');
-  b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o)});
-  l.addEventListener('click',function(e){if(e.target.tagName==='A'){l.classList.remove('open');b.setAttribute('aria-expanded',false)}});
 
   // Career timeline: hover (mouse), focus (keyboard) or tap moves the highlight and opens details.
   // Leaving the timeline returns the highlight to the current chapter.
@@ -412,10 +388,14 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
     }
     function reset(){set(home,false)}
     var hoverable=window.matchMedia('(hover:hover) and (pointer:fine)');
+    var lastScroll=0; window.addEventListener('scroll',function(){lastScroll=Date.now()},{passive:true});
     items.forEach(function(li){
       var btn=li.querySelector('.tl-btn');
       var pressing=false; // focus that comes from a tap/click is handled by the click handler instead
-      li.addEventListener('mouseenter',function(){if(hoverable.matches) set(li,true)});
+      // mousemove (not mouseenter) so cards don't flash open as the page scrolls under a still cursor
+      li.addEventListener('mousemove',function(){
+        if(hoverable.matches && Date.now()-lastScroll>150 && !li.classList.contains('open')) set(li,true);
+      });
       btn.addEventListener('pointerdown',function(){pressing=true});
       btn.addEventListener('focus',function(){if(!pressing) set(li,true)});
       btn.addEventListener('pointerup',function(){setTimeout(function(){pressing=false},0)});
