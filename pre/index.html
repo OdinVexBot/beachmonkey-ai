@@ -59,14 +59,28 @@ h2{font-size:clamp(1.55rem,3.4vw,2.35rem);letter-spacing:.01em}
    radial-gradient(1px 1px at 300px 300px,#fff,transparent 60%);
   background-size:380px 340px;animation:drift 240s linear infinite}
 @keyframes drift{to{transform:translate3d(-380px,-340px,0)}}
-@media (prefers-reduced-motion:reduce){.stars{animation:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.stars,.brand .ring{animation:none}html{scroll-behavior:auto}}
 main,header,footer{position:relative;z-index:1}
 
 /* nav */
 .nav{position:absolute;top:0;left:0;right:0;z-index:20;padding:1.4rem 0}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--ink)}
-.brand svg{width:34px;height:34px;flex:none}
+.brand svg{width:34px;height:34px;flex:none;overflow:visible}
+/* rings wobble slowly, each on its own rhythm so they never move in lock-step */
+.brand .ring{transform-box:view-box;transform-origin:32px 32px}
+.brand .ring-a{transform:rotate(-28deg);animation:wobble-a 9s ease-in-out infinite}
+.brand .ring-b{transform:rotate(28deg);animation:wobble-b 12s ease-in-out infinite}
+@keyframes wobble-a{
+  0%,100%{transform:rotate(-28deg) scaleY(1)}
+  25%{transform:rotate(-20deg) scaleY(.8)}
+  50%{transform:rotate(-31deg) scaleY(1.12)}
+  75%{transform:rotate(-24deg) scaleY(.92)}}
+@keyframes wobble-b{
+  0%,100%{transform:rotate(28deg) scaleY(1)}
+  30%{transform:rotate(35deg) scaleY(1.1)}
+  60%{transform:rotate(22deg) scaleY(.82)}
+  80%{transform:rotate(30deg) scaleY(.95)}}
 .brand b{display:block;font-family:var(--f-head);font-weight:700;font-size:1.02rem;letter-spacing:.14em;line-height:1.1}
 .brand small{display:block;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.34em;color:var(--teal);margin-top:.2rem}
 .links{display:flex;align-items:center;gap:1.7rem;list-style:none;margin:0;padding:0}
@@ -109,42 +123,52 @@ section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
 .quote cite{display:block;margin-top:1rem;font-family:var(--f-mono);font-style:normal;font-size:.78rem;letter-spacing:.1em;color:var(--teal)}
 
 /* manifesto */
-.manifesto{text-align:center;isolation:isolate;overflow:hidden;padding:clamp(6rem,14vw,11rem) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.manifesto{isolation:isolate;overflow:hidden;padding:clamp(6rem,14vw,11rem) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .manifesto-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-2}
-.manifesto::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(3,3,13,.55),rgba(3,3,13,.9) 100%)}
-.manifesto .wrap{max-width:1000px}
-.manifesto h2{font-size:clamp(2rem,5.2vw,3.9rem);line-height:1.12;letter-spacing:.01em;margin:0 0 2.4rem;text-shadow:0 2px 40px rgba(3,3,13,.9)}
+.manifesto::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,3,13,.9) 0%,rgba(3,3,13,.72) 45%,rgba(3,3,13,.35) 100%)}
+.manifesto h2{font-size:clamp(2rem,5.2vw,3.9rem);line-height:1.12;letter-spacing:.01em;margin:0 0 2.4rem;max-width:16em;text-shadow:0 2px 40px rgba(3,3,13,.9)}
 .manifesto h2 .accent{color:var(--violet-h)}
-.manifesto .statement{font-size:clamp(1.3rem,2.6vw,1.95rem);line-height:1.5;color:var(--ink);margin:0 auto 2.6rem;max-width:44rem;text-shadow:0 1px 24px rgba(3,3,13,.9)}
+.manifesto .statement{font-size:clamp(1.3rem,2.6vw,1.95rem);line-height:1.5;color:var(--ink);margin:0 0 2.6rem;max-width:44rem;text-shadow:0 1px 24px rgba(3,3,13,.9)}
 .manifesto .closer{font-family:var(--f-mono);font-size:clamp(.95rem,1.6vw,1.25rem);letter-spacing:.06em;color:var(--teal);margin:0}
-.manifesto .eyebrow{display:block;margin-bottom:1.6rem}
 .manifesto .ph-line{margin:0 0 .6rem}
-
-/* explore link band */
-.explore-band{background:linear-gradient(90deg,rgba(14,16,48,.5),rgba(91,72,130,.35),rgba(14,16,48,.5));border-bottom:1px solid var(--line);position:relative;z-index:1}
-.explore-band .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8rem 2rem;padding:1.6rem 0}
-.explore-label{color:var(--muted);font-size:1.05rem}
-.explore-link{font-family:var(--f-head);font-weight:700;font-size:1rem;letter-spacing:.06em;color:var(--ink);text-decoration:none;border:1px solid rgba(224,228,235,.45);border-radius:999px;padding:.7rem 1.4rem;transition:border-color .2s,color .2s}
-.explore-link:hover{color:var(--teal);border-color:var(--teal)}
-
-.manifesto{text-align:center}
-.manifesto .wrap{max-width:860px}
-.manifesto p.big{font-size:clamp(1.25rem,2.4vw,1.75rem);line-height:1.55;color:var(--ink);margin:0 0 1.2rem}
-.manifesto p.big strong{color:var(--violet-h);font-weight:600}
-.manifesto .eyebrow{display:block}
 
 /* about */
 #about{background:linear-gradient(180deg,transparent,rgba(14,16,48,.55),transparent)}
 .about{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
 .about p{color:var(--muted);margin:0 0 1.1rem}
 .about p b{color:var(--ink);font-weight:600}
-.hl{font-family:var(--f-mono);font-size:.88rem;border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;color:var(--ink);background:rgba(3,3,13,.55);margin:1.6rem 0 0}
-.hl span{display:block;color:var(--teal);font-size:.68rem;letter-spacing:.2em;margin-bottom:.5rem}
+/* career timeline: hover / focus / tap moves the cyan highlight and opens that chapter's details */
 .timeline{list-style:none;margin:0;padding:0 0 0 1.4rem;border-left:1px solid var(--line)}
-.timeline li{position:relative;padding:0 0 1.5rem 1.2rem;color:var(--muted)}
-.timeline li::before{content:"";position:absolute;left:-1.4rem;top:.55rem;width:9px;height:9px;transform:translateX(-4px);border-radius:50%;background:var(--void);border:2px solid var(--violet-h)}
-.timeline li.now::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 14px var(--teal)}
-.timeline b{display:block;color:var(--ink);font-family:var(--f-mono);font-weight:500;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.timeline li{position:relative;padding:0 0 1.1rem 0;color:var(--muted)}
+.timeline li::before{content:"";position:absolute;left:-1.4rem;top:1rem;width:9px;height:9px;transform:translateX(-4px);border-radius:50%;background:var(--void);border:2px solid var(--violet-h);transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.timeline li.active::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 14px var(--teal);transform:translateX(-4px) scale(1.25)}
+.tl-btn{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:.45rem .9rem .45rem 1.2rem;border-radius:10px;color:var(--muted);border:1px solid transparent;transition:background .25s,border-color .25s,color .25s}
+.tl-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.timeline b{display:block;color:var(--ink);font-family:var(--f-mono);font-weight:500;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;transition:color .25s}
+.timeline li.active .tl-btn{background:rgba(94,234,212,.07);border-color:rgba(94,234,212,.35);color:var(--ink)}
+.timeline li.active b{color:var(--teal)}
+.tl-pop{font-size:.95rem;line-height:1.55;color:var(--muted)}
+.tl-pop h4{margin:0 0 .5rem;font-family:var(--f-head);font-size:.95rem;letter-spacing:.04em;color:var(--ink)}
+.tl-pop ul{margin:0;padding-left:1.1rem}
+.tl-pop li{padding:0 0 .35rem;color:var(--muted)}
+.tl-pop li::before{content:none}
+.tl-pop .role{display:block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.6rem}
+/* wide screens: details float as a card to the left of the line, over the bio column */
+@media (min-width:981px){
+  .tl-pop{position:absolute;right:calc(100% + 2.8rem);top:-.4rem;width:min(25rem,40vw);z-index:5;padding:1.2rem 1.4rem;border-radius:14px;
+    background:linear-gradient(180deg,rgba(20,26,56,.97),rgba(10,11,30,.97));border:1px solid rgba(94,234,212,.4);box-shadow:0 18px 50px rgba(3,3,13,.7),0 0 30px rgba(94,234,212,.12);
+    opacity:0;visibility:hidden;transform:translateX(10px);transition:opacity .22s,transform .22s,visibility 0s .22s}
+  .tl-pop::after{content:"";position:absolute;right:-7px;top:1.25rem;width:12px;height:12px;background:rgba(15,18,42,.97);border-top:1px solid rgba(94,234,212,.4);border-right:1px solid rgba(94,234,212,.4);transform:rotate(45deg)}
+  .timeline li.open .tl-pop{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .22s}
+}
+/* narrow screens: details expand in place under the chapter */
+@media (max-width:980px){
+  .tl-pop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .tl-pop>div{overflow:hidden;padding:0 .9rem 0 1.2rem}
+  .timeline li.open .tl-pop{grid-template-rows:1fr}
+  .timeline li.open .tl-pop>div{padding-top:.7rem}
+}
+@media (prefers-reduced-motion:reduce){.tl-pop,.tl-btn,.timeline li::before{transition:none!important}}
 
 /* contact */
 .contact{padding:0;border-top:1px solid var(--line);isolation:isolate;overflow:hidden}
@@ -155,7 +179,6 @@ section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
 .contact p{max-width:34rem;color:var(--muted);margin:0 0 2rem}
 .mail{font-family:var(--f-head);font-size:clamp(1.15rem,2.6vw,1.7rem);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--violet-h);padding-bottom:.15rem;word-break:break-all}
 .mail:hover{color:var(--teal);border-color:var(--teal)}
-.contact .btns{margin-top:2rem}
 
 footer{border-top:1px solid var(--line);padding:2.2rem 0;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);background:var(--void)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;align-items:center}
@@ -193,7 +216,7 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Odin Anderson, Beach Monkey — home">
-      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g stroke-width="3"><ellipse cx="32" cy="32" rx="26" ry="10" stroke="#5EEAD4" transform="rotate(-28 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="10" stroke="#9B84FF" transform="rotate(28 32 32)"/></g><circle cx="32" cy="32" r="5" fill="#E0E4EB"/></svg>
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g stroke-width="3"><ellipse class="ring ring-a" cx="32" cy="32" rx="26" ry="10" stroke="#5EEAD4"/><ellipse class="ring ring-b" cx="32" cy="32" rx="26" ry="10" stroke="#9B84FF"/></g><circle cx="32" cy="32" r="5" fill="#E0E4EB"/></svg>
       <span><b>ODIN ANDERSON</b><small>BEACH MONKEY</small></span>
     </a>
     <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="links">Menu</button>
@@ -272,15 +295,7 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
     </div>
   </section>
 
-  <!-- 4. EXPLORE LINK -->
-  <aside class="explore-band" aria-label="Explore the builds">
-    <div class="wrap">
-      <span class="explore-label">The public builds live in one place. <span class="ph">[placeholder]</span></span>
-      <a class="explore-link" href="https://beachmonkey.ai/explore">See the builds <span aria-hidden="true">→</span> /explore</a>
-    </div>
-  </aside>
-
-  <!-- 6. ABOUT -->
+  <!-- 4. ABOUT -->
   <section id="about" aria-labelledby="h-about">
     <div class="wrap about">
       <div>
@@ -288,14 +303,56 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
         <h2 id="h-about" style="margin-bottom:1.6rem">23 years at the boundaries.</h2>
         <p><b>23 years at Microsoft</b> working at the boundaries of identity, cloud and AI, after earlier chapters in medical IT, telecommunications and consulting. Odin retired in June 2026 and now builds agent tooling.</p>
         <p>The thread through all of it is the boundary: identity, cloud and AI capability, and the exceptions that live where they meet.</p>
-        <p class="hl"><span>ON LINKEDIN</span>Applied AI + Civic Systems Exploration | Former Microsoft Principal PM across Cloud, Identity, Sovereign Systems, and AI</p>
-        <p style="margin-top:1.6rem"><a class="btn ghost" href="https://www.linkedin.com/in/odinanderson/">Odin on LinkedIn ↗</a></p>
       </div>
-      <ol class="timeline" aria-label="Career chapters">
-        <li><b>Before</b>Medical IT, telecommunications and consulting</li>
-        <li><b>2003</b>Joins Microsoft in identity systems</li>
-        <li><b>Then</b>BPOS and Office 365, China O365, Copilot for sovereign clouds</li>
-        <li class="now"><b>June 2026</b>Retires after 23 years; builds agent tooling</li>
+      <!-- Each chapter maps to a LinkedIn experience entry. Add more <li> blocks in the same shape as needed. -->
+      <ol class="timeline" id="timeline" aria-label="Career chapters">
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-1"><b>Before</b>Medical IT, telecommunications and consulting</button>
+          <div class="tl-pop" id="tl-1" role="region" aria-label="Before Microsoft: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Roles &amp; companies from LinkedIn</span>
+            <h4>Before Microsoft</h4>
+            <ul>
+              <li>Medical IT</li>
+              <li>Telecommunications</li>
+              <li>Consulting</li>
+            </ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-2"><b>2003</b>Joins Microsoft in identity systems</button>
+          <div class="tl-pop" id="tl-2" role="region" aria-label="2003: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Microsoft · 2003 – ?</span>
+            <h4>Identity systems</h4>
+            <ul>
+              <li>The boundary between who someone is and what they can reach.</li>
+              <li><span class="ph">[placeholder]</span>Products and outcomes from LinkedIn</li>
+            </ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-3"><b>Then</b>BPOS and Office 365, China O365, Copilot for sovereign clouds</button>
+          <div class="tl-pop" id="tl-3" role="region" aria-label="Then: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Titles · Microsoft · dates</span>
+            <h4>Cloud &amp; sovereign systems</h4>
+            <ul>
+              <li>BPOS and Office 365</li>
+              <li>China O365</li>
+              <li>Copilot for sovereign clouds</li>
+            </ul>
+          </div></div>
+        </li>
+        <li class="now active">
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-4"><b>June 2026</b>Retires after 23 years; builds agent tooling</button>
+          <div class="tl-pop" id="tl-4" role="region" aria-label="June 2026: details"><div>
+            <span class="role">Beach Monkey · June 2026 – now</span>
+            <h4>Agent tooling</h4>
+            <ul>
+              <li>Retired from Microsoft as a Principal PM after 23 years.</li>
+              <li>Applied AI and civic systems exploration.</li>
+              <li>Agent tooling at the seams between identity, cloud and AI capability.</li>
+            </ul>
+          </div></div>
+        </li>
       </ol>
     </div>
   </section>
@@ -307,8 +364,7 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
       <p class="eyebrow">Contact</p>
       <h2 id="h-contact">Working at a seam?</h2>
       <p><span class="ph">[placeholder]</span>Identity, cloud and AI rarely line up on their own. If you have an edge case that keeps coming back, say hello.</p>
-      <a class="mail" href="mailto:hello@beachmonkey.ai">hello@beachmonkey.ai</a>
-      <div class="btns"><a class="btn ghost" href="https://www.linkedin.com/in/odinanderson/">LinkedIn ↗</a><a class="btn ghost" href="https://beachmonkey.ai/explore">Explore the builds</a></div>
+      <a class="mail" href="mailto:Odin@BeachMonkey.ai">Odin@BeachMonkey.ai</a>
     </div>
   </section>
 </main>
@@ -316,13 +372,49 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <span>© 2026 Odin Anderson · Beach Monkey</span>
-    <nav aria-label="Footer"><a href="https://beachmonkey.ai/explore">Explore</a><a href="https://www.linkedin.com/in/odinanderson/">LinkedIn</a><a href="mailto:hello@beachmonkey.ai">hello@beachmonkey.ai</a></nav>
+    <nav aria-label="Footer"><a href="https://beachmonkey.ai/explore">Explore</a><a href="https://www.linkedin.com/in/odinanderson/">LinkedIn</a><a href="mailto:Odin@BeachMonkey.ai">Odin@BeachMonkey.ai</a></nav>
   </div>
 </footer>
 <script>
   var b=document.getElementById('menu-btn'),l=document.getElementById('links');
   b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o)});
   l.addEventListener('click',function(e){if(e.target.tagName==='A'){l.classList.remove('open');b.setAttribute('aria-expanded',false)}});
+
+  // Career timeline: hover (mouse), focus (keyboard) or tap moves the highlight and opens details.
+  // Leaving the timeline returns the highlight to the current chapter.
+  (function(){
+    var tl=document.getElementById('timeline'); if(!tl) return;
+    var items=[].slice.call(tl.children), home=tl.querySelector('li.now');
+    function set(li,open){
+      items.forEach(function(x){
+        var on=x===li;
+        x.classList.toggle('active',on);
+        x.classList.toggle('open',on&&open);
+        x.querySelector('.tl-btn').setAttribute('aria-expanded',String(on&&open));
+      });
+    }
+    function reset(){set(home,false)}
+    var hoverable=window.matchMedia('(hover:hover) and (pointer:fine)');
+    items.forEach(function(li){
+      var btn=li.querySelector('.tl-btn');
+      var pressing=false; // focus that comes from a tap/click is handled by the click handler instead
+      li.addEventListener('mouseenter',function(){if(hoverable.matches) set(li,true)});
+      btn.addEventListener('pointerdown',function(){pressing=true});
+      btn.addEventListener('focus',function(){if(!pressing) set(li,true)});
+      btn.addEventListener('pointerup',function(){setTimeout(function(){pressing=false},0)});
+      btn.addEventListener('click',function(){
+        if(hoverable.matches) return; // mouse users already opened it on hover
+        set(li,!li.classList.contains('open'));
+      });
+    });
+    tl.addEventListener('mouseleave',function(){
+      if(!hoverable.matches) return;
+      if(tl.contains(document.activeElement)) document.activeElement.blur();
+      reset();
+    });
+    tl.addEventListener('focusout',function(e){if(!tl.contains(e.relatedTarget)) reset()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&tl.querySelector('li.open')){reset();}});
+  })();
 </script>
 </body>
 </html>
