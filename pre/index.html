@@ -119,8 +119,6 @@ section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
 
 /* manifesto */
 .manifesto{isolation:isolate;overflow:hidden;padding:clamp(6rem,14vw,11rem) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.manifesto-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-2}
-.manifesto::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,3,13,.9) 0%,rgba(3,3,13,.72) 45%,rgba(3,3,13,.35) 100%)}
 .manifesto h2{font-size:clamp(2rem,5.2vw,3.9rem);line-height:1.12;letter-spacing:.01em;margin:0 0 2.4rem;max-width:16em;text-shadow:0 2px 40px rgba(3,3,13,.9)}
 .manifesto h2 .accent{color:var(--violet-h)}
 .manifesto .statement{font-size:clamp(1.3rem,2.6vw,1.95rem);line-height:1.5;color:var(--ink);margin:0 0 2.6rem;max-width:44rem;text-shadow:0 1px 24px rgba(3,3,13,.9)}
@@ -167,8 +165,6 @@ section{padding:clamp(4.5rem,9vw,7.5rem) 0;position:relative}
 
 /* contact */
 .contact{padding:0;border-top:1px solid var(--line);isolation:isolate;overflow:hidden}
-.contact-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;z-index:-2;opacity:.9}
-.contact::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,3,13,.94),rgba(3,3,13,.7) 45%,rgba(3,3,13,.1))}
 .contact .wrap{padding:clamp(4.5rem,9vw,7rem) 0}
 .contact h2{margin-bottom:1rem}
 .contact p{max-width:34rem;color:var(--muted);margin:0 0 2rem}
@@ -190,7 +186,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-bet
   .hero-img{object-position:50% 50%;height:62%;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
   .hero::before{background:linear-gradient(180deg,rgba(3,3,13,.55) 0%,rgba(3,3,13,0) 18%,rgba(3,3,13,0) 30%,rgba(3,3,13,.88) 62%,rgba(3,3,13,.97) 100%)}
   .hero .wrap{padding:7rem 0 4.5rem}
-  .contact::before{background:linear-gradient(180deg,rgba(3,3,13,.92),rgba(3,3,13,.75))}
   .wrap{width:min(var(--max),100% - 2.4rem)}
 }
 </style>
@@ -233,26 +228,27 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-bet
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">What I do</p>
-        <h2 id="h-what">Agent tooling at the seams.</h2>
-        <p class="lead"><span class="ph">[placeholder]</span>Agent tooling at the seams between identity, cloud and AI capability.</p>
+        <h2 id="h-what">Practical AI for small businesses.</h2>
+        <p class="lead">AI is the newest wave, and like every wave before it, the value goes to the people who learn to put it to work. Odin explores what&rsquo;s new, explains what&rsquo;s real, and builds what helps, so small businesses can get the value without the hype.</p>
       </div>
       <div class="pillars">
         <article class="card pillar">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M30.5 17.5l-4 9-9 4 4-9z" stroke="#5EEAD4"/><circle cx="24" cy="24" r="1.6" fill="#5EEAD4" stroke="none"/></svg>
+          <h3>AI explorer</h3>
+          <p>Hands-on with the newest models and agent tools, testing what actually works so you don&rsquo;t have to sort the signal from the noise yourself.</p>
+          <p>Everything here ships as a beta, built and tested in public.</p>
+        </article>
+        <article class="card pillar">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><path d="M8 12h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H20l-8 7v-7H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M13 20h16M13 25h10" stroke="#5EEAD4"/><path d="M42 9l2-2M42 17h3M41 4l1-2"/></svg>
+          <h3>AI evangelist</h3>
+          <p>Plain-language guidance on what AI can and can&rsquo;t do for your business today, where it&rsquo;s worth starting, and where it isn&rsquo;t.</p>
+          <p>Thirty-five years of helping people get value from the last new thing.</p>
+        </article>
+        <article class="card pillar">
           <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="5" fill="#5EEAD4" stroke="none"/><circle cx="8" cy="12" r="3.5"/><circle cx="40" cy="12" r="3.5"/><circle cx="8" cy="36" r="3.5"/><circle cx="40" cy="36" r="3.5"/><path d="M11 14l9 7M37 14l-9 7M11 34l9-7M37 34l-9-7"/></svg>
-          <h3>Agentic systems</h3>
-          <p><span class="ph">[placeholder]</span>Agents that carry a real workflow from start to finish, with the hand-offs, approvals and audit trail the workflow actually needs.</p>
-        </article>
-        <article class="card pillar">
-          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><path d="M24 5l15 6v11c0 10-6.5 17-15 21C15.500 39 9 32 9 22V11z"/><circle cx="24" cy="21" r="4" stroke="#5EEAD4"/><path d="M24 25v7" stroke="#5EEAD4"/></svg>
-          <h3>Identity</h3>
-          <p>Joined Microsoft in 2003 in identity systems, where the boundary between who someone is and what they can reach is the whole problem.</p>
-          <p><span class="ph">[placeholder]</span>Sign-in, access and trust boundaries designed in from the start, not bolted on.</p>
-        </article>
-        <article class="card pillar">
-          <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#9B84FF" stroke-width="2" aria-hidden="true"><path d="M14 36a9 9 0 0 1 .8-17.9A10 10 0 0 1 34 15.500 8 8 0 0 1 35 36z"/><path d="M19 28l4 4 8-9" stroke="#5EEAD4"/></svg>
-          <h3>Cloud &amp; AI capability</h3>
-          <p>From BPOS and Office 365 to China O365 and Copilot for sovereign clouds: turning one-off solutions into durable platform capability.</p>
-          <p><span class="ph">[placeholder]</span>Practical AI that fits the cloud, compliance and cost realities of the business it serves.</p>
+          <h3>Practical agentic systems</h3>
+          <p>Agents sized for a small business: they carry a real workflow from start to finish, with the hand-offs and approvals it actually needs.</p>
+          <p>Built on decades of identity, cloud and sovereign-scale systems, so trust and access are designed in, not bolted on.</p>
         </article>
       </div>
       <blockquote class="quote">
@@ -264,7 +260,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-bet
 
   <!-- 3. MANIFESTO -->
   <section class="manifesto" id="manifesto" aria-labelledby="h-man">
-    <img class="manifesto-img" src="assets/manifesto-nebula.webp" width="2400" height="1169" alt="" aria-hidden="true" loading="lazy">
     <div class="wrap">
       <p class="eyebrow">Manifesto</p>
       <h2 id="h-man">Everything here ships as a <span class="accent">beta</span>.</h2>
@@ -356,7 +351,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-bet
 
   <!-- 7. CONTACT -->
   <section class="contact" id="contact" aria-labelledby="h-contact">
-    <img class="contact-img" src="assets/band.webp" width="2400" height="600" alt="The dark limb of a planet with a thin bright rim of light against deep space." loading="lazy">
     <div class="wrap">
       <p class="eyebrow">Contact</p>
       <h2 id="h-contact">Working at a seam?</h2>
