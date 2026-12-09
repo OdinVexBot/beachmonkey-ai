@@ -66,11 +66,11 @@ main,header,footer{position:relative;z-index:1}
 .nav{position:absolute;top:0;left:0;right:0;z-index:20;padding:1.4rem 0}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--ink)}
-.brand svg{width:34px;height:34px;flex:none;overflow:visible}
+.brand svg{width:51px;height:51px;flex:none;overflow:visible}
 /* rings wobble slowly, each on its own rhythm so they never move in lock-step */
 .brand .ring{transform-box:view-box;transform-origin:32px 32px}
-.brand .ring-a{transform:rotate(-28deg);animation:wobble-a 9s ease-in-out infinite}
-.brand .ring-b{transform:rotate(28deg);animation:wobble-b 12s ease-in-out infinite}
+.brand .ring-a{transform:rotate(-28deg);animation:wobble-a 6s ease-in-out infinite}
+.brand .ring-b{transform:rotate(28deg);animation:wobble-b 8s ease-in-out infinite}
 @keyframes wobble-a{
   0%,100%{transform:rotate(-28deg) scaleY(1)}
   25%{transform:rotate(-20deg) scaleY(.8)}
@@ -304,53 +304,70 @@ footer nav{display:flex;gap:1.4rem;flex-wrap:wrap}
         <p><b>23 years at Microsoft</b> working at the boundaries of identity, cloud and AI, after earlier chapters in medical IT, telecommunications and consulting. Odin retired in June 2026 and now builds agent tooling.</p>
         <p>The thread through all of it is the boundary: identity, cloud and AI capability, and the exceptions that live where they meet.</p>
       </div>
-      <!-- Each chapter maps to a LinkedIn experience entry. Add more <li> blocks in the same shape as needed. -->
-      <ol class="timeline" id="timeline" aria-label="Career chapters">
-        <li>
-          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-1"><b>Before</b>Medical IT, telecommunications and consulting</button>
-          <div class="tl-pop" id="tl-1" role="region" aria-label="Before Microsoft: details"><div>
-            <span class="role"><span class="ph">[placeholder]</span>Roles &amp; companies from LinkedIn</span>
-            <h4>Before Microsoft</h4>
-            <ul>
-              <li>Medical IT</li>
-              <li>Telecommunications</li>
-              <li>Consulting</li>
-            </ul>
-          </div></div>
-        </li>
-        <li>
-          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-2"><b>2003</b>Joins Microsoft in identity systems</button>
-          <div class="tl-pop" id="tl-2" role="region" aria-label="2003: details"><div>
-            <span class="role"><span class="ph">[placeholder]</span>Title · Microsoft · 2003 – ?</span>
-            <h4>Identity systems</h4>
-            <ul>
-              <li>The boundary between who someone is and what they can reach.</li>
-              <li><span class="ph">[placeholder]</span>Products and outcomes from LinkedIn</li>
-            </ul>
-          </div></div>
-        </li>
-        <li>
-          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-3"><b>Then</b>BPOS and Office 365, China O365, Copilot for sovereign clouds</button>
-          <div class="tl-pop" id="tl-3" role="region" aria-label="Then: details"><div>
-            <span class="role"><span class="ph">[placeholder]</span>Titles · Microsoft · dates</span>
-            <h4>Cloud &amp; sovereign systems</h4>
-            <ul>
-              <li>BPOS and Office 365</li>
-              <li>China O365</li>
-              <li>Copilot for sovereign clouds</li>
-            </ul>
-          </div></div>
-        </li>
+      <!-- Newest first. Each chapter maps to a LinkedIn experience entry; add more <li> blocks in the same shape as needed. -->
+      <ol class="timeline" id="timeline" aria-label="Career chapters, newest first">
         <li class="now active">
-          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-4"><b>June 2026</b>Retires after 23 years; builds agent tooling</button>
-          <div class="tl-pop" id="tl-4" role="region" aria-label="June 2026: details"><div>
-            <span class="role">Beach Monkey · June 2026 – now</span>
-            <h4>Agent tooling</h4>
-            <ul>
-              <li>Retired from Microsoft as a Principal PM after 23 years.</li>
-              <li>Applied AI and civic systems exploration.</li>
-              <li>Agent tooling at the seams between identity, cloud and AI capability.</li>
-            </ul>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-1"><b>2026</b>Retires from Microsoft</button>
+          <div class="tl-pop" id="tl-1" role="region" aria-label="2026: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Retires from Microsoft</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-2"><b>2025</b>Sole focus is AI and Copilot</button>
+          <div class="tl-pop" id="tl-2" role="region" aria-label="2025: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Sole focus is AI and Copilot</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-3"><b>2015</b>Deploy M365 to China and other sovereign clouds</button>
+          <div class="tl-pop" id="tl-3" role="region" aria-label="2015: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Deploy M365 to China and other sovereign clouds</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-4"><b>2004</b>Begins building what would become M365</button>
+          <div class="tl-pop" id="tl-4" role="region" aria-label="2004: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Begins building what would become M365</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-5"><b>2003</b>Joins Microsoft in identity systems</button>
+          <div class="tl-pop" id="tl-5" role="region" aria-label="2003: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Joins Microsoft in identity systems</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-6"><b>1999</b>Launches eVolved Solutions</button>
+          <div class="tl-pop" id="tl-6" role="region" aria-label="1999: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Launches eVolved Solutions</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-7"><b>1995</b>Joins TDS to bring the Internet to businesses</button>
+          <div class="tl-pop" id="tl-7" role="region" aria-label="1995: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Joins TDS to bring the Internet to businesses</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
+          </div></div>
+        </li>
+        <li>
+          <button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-8"><b>1991</b>Joins UW Hospitals &amp; Clinics to deploy departmental PC WAN/LANs</button>
+          <div class="tl-pop" id="tl-8" role="region" aria-label="1991: details"><div>
+            <span class="role"><span class="ph">[placeholder]</span>Title · Company · Dates</span>
+            <h4>Joins UW Hospitals &amp; Clinics to deploy departmental PC WAN/LANs</h4>
+            <ul><li><span class="ph">[placeholder]</span>Details from LinkedIn</li></ul>
           </div></div>
         </li>
       </ol>
