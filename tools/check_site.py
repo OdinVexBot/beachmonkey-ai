@@ -16,6 +16,8 @@ Static checks
   * no demo traces ("Demo", demo-tag/toast, mockup, placeholder, noindex outside 404.html)
   * no "BeachMonkey.AI", no .ttf references
   * required metadata on every page
+  * home: no offer line under the hero tagline, no quote, no About line/pill; three even pillar cards
+    (one paragraph, exactly one proof link each); the Field Notes sidebar lists only the five written notes
   * feed.xml and sitemap.xml parse and contain only absolute https://beachmonkey.ai URLs
   * every slider entry has its article page, OG image, feed item and sitemap entry
 Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP server)
@@ -27,7 +29,8 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
     active entry visible inside the slider box
   * page-start spacing from 320 to 1440px: 28px (desktop) / 20px (<=600px) from the hero, or the nav
     on article pages and 404, to the first content; home content left edge matches the other pages;
-    desktop home sidebar starts level with the main column
+    desktop home sidebar card starts level with the main column; home pillar cards are equal height
+    in a row with the proof link at the bottom
   * hero pages (home, Field Notes, a note page, About): last hero text line to the first content is 48-64px
     desktop / 36-48px phone, and the hero text starts below the navigation
 """
@@ -231,6 +234,52 @@ def main():
     check("metadata", "home keeps production title/description",
           home.title == "Odin Anderson — Turning edge cases into mechanisms · Beach Monkey"
           and home.meta.get("description", "").startswith("Designing agentic systems to enhance and amplify your business."))
+
+    # ---------------- home content (tidy): no offer line, quote or About line; even pillars; written notes only
+    home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+    home_body = home_html.split("<body>", 1)[1]
+    hero = re.search(r'<section class="hero" id="top">(.*?)</section>', home_body, re.S)
+    hero_t = hero.group(1) if hero else ""
+    check("home", "hero keeps the tagline and has no offer line",
+          '<p class="tagline">Designing agentic systems to enhance and amplify your business.</p>' in hero_t
+          and "offer-line" not in home_body and "Practical AI for small businesses." not in hero_t)
+    check("home", "no blockquote on home", "<blockquote" not in home_body and 'class="quote"' not in home_body)
+    check("home", "no About line or pill on home (the About nav link stays)",
+          "about-line" not in home_html and "About Odin and Beach Monkey" not in home_body
+          and "Always building on the boundaries" not in home_body
+          and re.findall(r'href="/about/"', home_body) == ['href="/about/"']
+          and '<a href="/about/">About</a>' in home_body)
+    want_pillars = [("AI explorer", "Hands-on with the newest models and agent tools.", "/explore/", "Explore the builds →"),
+                    ("AI evangelist", "Plain-language guidance on what AI can and can’t do.", "/field-notes/", "Field Notes →"),
+                    ("Practical agentic systems", "Agents sized for a small business, carrying a real workflow.",
+                     "/field-notes/wodin/", "WODin →")]
+    pillars = re.findall(r'<article class="card pillar">(.*?)</article>', home_body, re.S)
+    got = []
+    for p in pillars:
+        h3 = re.findall(r"<h3>([^<]+)</h3>", p)
+        ps = re.findall(r"<p>([^<]+)</p>", p)
+        links = re.findall(r'<a class="proof-link" href="([^"]+)">([^<]+)</a>', p)
+        n_a = len(re.findall(r"<a\b", p))
+        got.append((h3, ps, links, n_a))
+    exp = [([h], [t], [(u, l)], 1) for h, t, u, l in want_pillars]
+    check("home", "three even pillar cards: one paragraph and exactly one proof link each", got == exp,
+          f"got {got}")
+    side = re.search(r'<aside aria-label="Latest Field Notes"[^>]*>(.*?)</aside>', home_body, re.S)
+    side_t = side.group(1) if side else ""
+    want_notes = [("strong-period", "December 18, 2026", "Strong, Period", "Starting Strength Training for Men Over 50"),
+                  ("starship-fleet-tracker", "December 5, 2026", "Starship Fleet Tracker", "A Starship View You Can Trust"),
+                  ("wodin", "September 14, 2026", "WODin", "A Workout App With No Server"),
+                  ("galactic-colonization-simulator", "September 3, 2026", "Galactic Colonization Simulator",
+                   "So Where Is Everybody?"),
+                  ("vrp-offer-modeler", "May 5, 2026", "VRP Offer Modeler", "Is the Package Enough?")]
+    notes = re.findall(r'<a class="sb-item uniform" href="/field-notes/([a-z0-9-]+)/"><span class="sb-text">'
+                       r'<span class="sb-when">([^<]+)</span><span class="sb-title">([^<]+)</span>'
+                       r'<span class="sb-teaser">([^<]+)</span></span></a>', side_t)
+    check("home", "Field Notes sidebar lists only the five written notes (date, title, subtitle), no tags",
+          notes == want_notes and side_t.count('class="sb-item') == 5 and 'class="tag' not in side_t
+          and "Coming soon" not in side_t and "progress-not-peaks" not in side_t
+          and '<a class="rail-more" href="/field-notes/">All Field Notes →</a>' in side_t,
+          f"got {notes}")
 
     # ---------------- feed / sitemap
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
@@ -614,7 +663,11 @@ MEASURE_JS = """() => {
     break;
   }
   const r = el.getBoundingClientRect();
-  const side = document.querySelector('.fn-side h2.col');
+  const side = document.querySelector('.fn-side');
+  const pillars = [...document.querySelectorAll('.pillars > .pillar')].map(p => {
+    const b = p.getBoundingClientRect(), l = p.querySelector('.proof-link');
+    return {top: b.top, h: b.height, linkGap: l ? b.bottom - l.getBoundingClientRect().bottom : null};
+  });
   // hero text: top of its first line and bottom of its last line (text line boxes), and the
   // distance from that last line to the first content text line below the hero
   let heroDist = null, heroTextTop = null;
@@ -632,7 +685,7 @@ MEASURE_JS = """() => {
     heroTextTop = top;
   }
   return {gap: r.top - ref, left: r.left, top: r.top,
-          side: side ? side.getBoundingClientRect().top : null,
+          side: side ? side.getBoundingClientRect().top : null, pillars,
           heroDist, heroTextTop, navBottom: nav.getBoundingClientRect().bottom};
 }"""
 LAYOUT_PAGES = ("/", "/field-notes/", "/about/", "/field-notes/wodin/", "/404.html")
@@ -643,7 +696,7 @@ HERO_DIST_PHONE = (36, 48)
 
 
 def layout_checks(br, base):
-    gap_bad, left_bad, side_bad, hero_bad, nav_bad, report = [], [], [], [], [], {}
+    gap_bad, left_bad, side_bad, hero_bad, nav_bad, pil_bad, report = [], [], [], [], [], [], {}
     for width in LAYOUT_WIDTHS:
         want = 20 if width <= 600 else 28
         ctx = br.new_context(viewport={"width": width, "height": 900})
@@ -664,6 +717,13 @@ def layout_checks(br, base):
             left_bad.append(f"{width}px: " + ", ".join(f"{u} x={x:.1f}" for u, x in lefts.items()))
         if width > 1000 and abs(m["/"]["side"] - m["/"]["top"]) > 1:
             side_bad.append(f"{width}px: sidebar top {m['/']['side']:.1f} != main top {m['/']['top']:.1f}")
+        pil = m["/"]["pillars"]
+        gaps = [p["linkGap"] for p in pil]
+        if len(pil) != 3 or None in gaps or max(gaps) - min(gaps) > 1:
+            pil_bad.append(f"{width}px: proof links not aligned at the card bottom {pil}")
+        elif width > 760 and (max(p["h"] for p in pil) - min(p["h"] for p in pil) > 1
+                              or max(p["top"] for p in pil) - min(p["top"] for p in pil) > 1):
+            pil_bad.append(f"{width}px: pillar cards not equal height in one row {pil}")
         lo, hi = HERO_DIST_PHONE if width <= 600 else HERO_DIST_DESKTOP
         for u in HERO_PAGES:
             v = m[u]
@@ -688,7 +748,9 @@ def layout_checks(br, base):
           not gap_bad, "\n".join(gap_bad))
     check("layout", "home content left edge matches Field Notes, a note page, About and 404 at every width",
           not left_bad, "\n".join(left_bad))
-    check("layout", "desktop home sidebar and main column start at the same height", not side_bad, "\n".join(side_bad))
+    check("layout", "desktop home sidebar card and main column start at the same height", not side_bad, "\n".join(side_bad))
+    check("layout", f"home pillar cards equal height in a row with the proof link at the bottom ({len(LAYOUT_WIDTHS)} widths)",
+          not pil_bad, "\n".join(pil_bad))
 
 
 if __name__ == "__main__":
