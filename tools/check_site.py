@@ -386,7 +386,7 @@ def main():
                    "rootify(document.documentElement,", "rootify(doc.documentElement,r.url)", "link[rel=\"canonical\"]", "meta[property^=\"og:\"]",
                    "meta[name^=\"twitter:\"]", "application/ld+json", "meta[name=\"robots\"]",
                    "behavior:'instant'", "e.metaKey||e.ctrlKey||e.shiftKey||e.altKey", "tg!=='_self'",
-                   "url.origin!==location.origin")
+                   "url.origin!==location.origin", "decoded(doc).then(", ".fn-preview img", ".decode()")
     fn_pages = [("/field-notes/", ROOT / "field-notes" / "index.html", order[0] if order else None)]
     fn_pages += [(f"/field-notes/{s}/", ROOT / "field-notes" / s / "index.html", s) for s in order]
     markup_bad, css_bad, js_bad, act_bad = [], [], [], []
@@ -615,6 +615,7 @@ def browser_checks(urls):
                 page.close()
             ctx.close()
             fn_browser_checks(br, base, width)
+            fn_image_checks(br, base, width)
             ctx = br.new_context(viewport={"width": width, "height": 900})
             # unknown URL is served the branded 404
             page = ctx.new_page()
@@ -899,6 +900,133 @@ def scrollbar_checks(br, base):
               and all(teal(p) for p in thumb_row[1:5]))
     ctx.close()
     check("scrollbar", "slider box scrollbar as painted: 6px, teal thumb, thin purple line centred in the track", ok, str(res))
+
+
+# Installed before the page's scripts: every image decode() that settles (resolved URL, ok, time), and every time a
+# new Field Notes article appears (time, and its preview image as inserted: URL, complete, natural size)
+FN_IMG_SPY_JS = """(() => {
+  const decodes = window.__fnDecodes = [], reveals = window.__fnReveals = [];
+  const dec = HTMLImageElement.prototype.decode;
+  HTMLImageElement.prototype.decode = function () {
+    const img = this, p = dec.apply(this, arguments);
+    p.then(() => decodes.push([img.currentSrc || img.src, true, performance.now()]),
+           () => decodes.push([img.currentSrc || img.src, false, performance.now()]));
+    return p;
+  };
+  let last = null;
+  new MutationObserver(() => {
+    const art = document.querySelector('#fn-main .fn-read');
+    if (!art || art === last) return;
+    last = art;
+    const img = art.querySelector('.fn-preview img');
+    reveals.push({entry: art.dataset.entry, t: performance.now(), src: img ? img.src : null,
+                  complete: img ? img.complete : null, w: img ? img.naturalWidth : null, h: img ? img.naturalHeight : null});
+  }).observe(document, {childList: true, subtree: true});
+})();"""
+FN_IMG_JS = """() => { const i = document.querySelector('#fn-main .fn-preview img');
+  return i ? [i.currentSrc, i.naturalWidth, i.naturalHeight, i.complete] : null; }"""
+
+
+def fn_image_checks(br, base, width):
+    """In-place switching shows an article only once its preview image is loaded and decoded (the image response is
+    held back here), with the same image URL and natural size as a direct load; an image slower than the limit, or
+    a missing one, does not hold the article back. Both the site and the relative-link demo copy."""
+    touch = width <= 600
+    for label, idx, pre in (("site", "/field-notes/", "/field-notes/"),
+                            ("demo copy", "/demo/field-notes/index.html", "/demo/field-notes/")):
+        note = (lambda s: f"{pre}{s}/index.html") if label == "demo copy" else (lambda s: f"{pre}{s}/")
+        assets = "/demo/assets/" if label == "demo copy" else "/assets/"
+        # a fresh context each time: nothing cached, so the held-back response is what the page waits for
+        ctx = br.new_context(viewport={"width": width, "height": 900}, has_touch=touch, is_mobile=touch)
+        ctx.add_init_script(FN_IMG_SPY_JS)
+        page = ctx.new_page()
+        errs, bad = [], []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        page.goto(base + idx, wait_until="networkidle")
+        page.evaluate("window.__fnMarker = 1")
+
+        def pick(slug, how="slider"):
+            t = page.evaluate("""([s, how]) => { const t = performance.now();
+              (how === 'older' ? document.querySelector('#fn-main .fn-pn a.pn-older')
+                               : document.querySelector('#fn-slider > li[data-entry="' + s + '"] > a.tl-btn')).click();
+              return t; }""", [slug, how])
+            page.wait_for_function("s => { const a = document.querySelector('#fn-main .fn-read'); return a && a.dataset.entry === s }",
+                                   arg=slug, timeout=10000)
+            rv = [r for r in page.evaluate("window.__fnReveals") if r["entry"] == slug and r["t"] >= t]
+            return t, (rv[0] if rv else None)
+
+        def direct(slug):
+            fresh = ctx.new_page()
+            fresh.goto(base + note(slug), wait_until="networkidle")
+            v = fresh.evaluate(FN_IMG_JS)
+            fresh.close()
+            return v
+
+        # held-back image (0.8 s, under the limit): revealed only after its decode() resolved, already complete
+        img = f"{assets}wodin-desktop.webp"
+        DELAY_PATHS[img] = 0.8
+        try:
+            t, rv = pick("wodin")
+        finally:
+            DELAY_PATHS.clear()
+        page.wait_for_load_state("networkidle")
+        decs = [d for d in page.evaluate("window.__fnDecodes") if urlsplit(d[0]).path == img and d[1]]
+        if not rv:
+            bad.append("wodin: no reveal recorded")
+        else:
+            if not rv["complete"] or not rv["w"]:
+                bad.append(f"wodin: preview image not loaded when the article appeared {rv}")
+            if not decs or decs[0][2] > rv["t"]:
+                bad.append(f"wodin: no decode() of {img} resolved before the article appeared {decs} {rv}")
+            if rv["t"] - t < 700:
+                bad.append(f"wodin: article appeared {rv['t'] - t:.0f} ms after the click, before the held-back image")
+            if urlsplit(rv["src"]).path != img:
+                bad.append(f"wodin: inserted image is {rv['src']}, expected {img}")
+        got, want = page.evaluate(FN_IMG_JS), direct("wodin")
+        if not got or not want or got[:3] != want[:3]:
+            bad.append(f"wodin: swapped image {got} != direct load {want}")
+        elif (got[1], got[2]) != (1600, 1000):
+            bad.append(f"wodin: natural size {got[1]}x{got[2]}, expected the full 1600x1000 image")
+
+        # Older link and Back/Forward go through the same step: same image URL and size as a direct load
+        nxt = page.evaluate("(() => { const a = document.querySelector('#fn-main .fn-pn a.pn-older');"
+                            " return a ? new URL(a.href).pathname.replace(/\\/(index\\.html)?$/, '').split('/').pop() : null })()")
+        if nxt:
+            pick(nxt, "older")
+            page.wait_for_load_state("networkidle")
+            got, want = page.evaluate(FN_IMG_JS), direct(nxt)
+            if got != want:
+                bad.append(f"Older -> {nxt}: swapped image {got} != direct load {want}")
+        page.go_back()
+        page.wait_for_function("() => document.querySelector('#fn-main .fn-read').dataset.entry === 'wodin'")
+        page.wait_for_load_state("networkidle")
+        got, want = page.evaluate(FN_IMG_JS), direct("wodin")
+        if not got or not want or got[:3] != want[:3]:
+            bad.append(f"Back -> wodin: swapped image {got} != direct load {want}")
+
+        # an image slower than the limit (3 s) and a missing image: the article still appears, about the limit later
+        img = f"{assets}ruin-desktop.webp"
+        DELAY_PATHS[img] = 3.0
+        try:
+            t, rv = pick("ruin")
+        finally:
+            DELAY_PATHS.clear()
+        if not rv or not 1300 <= rv["t"] - t <= 2600:
+            bad.append(f"ruin (image held 3 s): article appeared {(rv['t'] - t) if rv else None} ms after the click, "
+                       "expected about 1.5 s")
+        page.wait_for_load_state("networkidle")
+        img = f"{assets}deepr-desktop.webp"
+        page.route(f"**{img}", lambda r: r.fulfill(status=404, body=""))
+        t, rv = pick("deepr")
+        page.unroute(f"**{img}")
+        if not rv or rv["t"] - t > 1300:
+            bad.append(f"deepr (image 404): article appeared {(rv['t'] - t) if rv else None} ms after the click")
+        if not page.evaluate("!!window.__fnMarker"):
+            bad.append("full page reload")
+        ctx.close()
+        check("fn-browser", f"{width}px {label}: switched articles appear only after the preview image is decoded "
+              "(held-back image), same image URL and natural size as a direct load (slider, Older, Back); a slow or "
+              "missing image does not hold the article back", not bad and not errs, "\n".join(bad + errs))
 
 
 def pop_ok(p):

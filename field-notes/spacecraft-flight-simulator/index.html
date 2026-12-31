@@ -843,9 +843,28 @@ Live: <a href="https://beachmonkey-ai.github.io/spaceship-simulator/">https://be
       reset();    // highlight the new note, close any preview; leaving the slider now returns to it
       center();   // the slider box keeps its scroll unless the new note is outside it
     }
+    // the fetched article's preview images, loaded and decoded before it is shown (no flash, no layout shift).
+    // Each is a copy of the image as written (its <picture> too, if any), so the browser picks the same source as
+    // on a direct load; its attributes are root-relative by now. A failure, or a wait over WAIT ms, shows the
+    // article anyway.
+    var WAIT=1500;
+    function decoded(doc){
+      var imgs=[].slice.call(doc.querySelectorAll('#fn-main .fn-preview img'));
+      if(!imgs.length) return Promise.resolve();
+      var all=Promise.all(imgs.map(function(img){
+        var pic=img.parentNode&&img.parentNode.tagName==='PICTURE'?img.parentNode:null;
+        var copy=document.importNode(pic||img,true), im=pic?copy.querySelector('img'):copy;
+        im.loading='eager';
+        return new Promise(function(done){
+          if(im.decode) im.decode().then(done,done);
+          else if(im.complete) done();
+          else{im.onload=im.onerror=done}
+        });
+      }));
+      return Promise.race([all,new Promise(function(done){setTimeout(done,WAIT)})]);
+    }
     function apply(r,push,t0){
       var doc=r.doc, fin=strip(r.url);
-      rootify(doc.documentElement,r.url);   // fetched page (still inert): root-relative before the address changes
       if(push&&fin!==strip(here)){
         // Back/Forward between swapped notes settle on the header (below), so the browser must not restore an
         // old scroll position afterwards; set on this entry, inherited by the pushed one
@@ -869,7 +888,12 @@ Live: <a href="https://beachmonkey-ai.github.io/spaceship-simulator/">https://be
       if(push&&strip(url)===strip(here)){   // already showing this note: no fetch, no new history entry
         ctl=null; reset(); if(userAt<t0) toHead(); return;
       }
-      load(url).then(function(r){if(my===seq) apply(r,push,t0)},function(err){
+      load(url).then(function(r){
+        if(my!==seq) return;
+        var doc=r.doc;
+        rootify(doc.documentElement,r.url);   // fetched page (still inert): root-relative before the address changes
+        return decoded(doc).then(function(){if(my===seq) apply(r,push,t0)});   // a newer request discards this one
+      },function(err){
         if(my!==seq||(err&&err.name==='AbortError')) return;
         if(push) location.assign(url); else location.reload();
       });
