@@ -1,13 +1,19 @@
 """Generate the derived parts of beachmonkey.ai from the hand-edited pages.
 
-Source of truth: field-notes/index.html (the slider page). From it this script writes
-  field-notes/<slug>/index.html   one page per slider entry (newest first)
+Source of truth: tools/field-notes-source.html. It holds the Field Notes page template (head,
+style, hero, section heading, footer, slider script), the entry list (the <ol id="fn-slider">,
+newest first) and every entry's article pane. From it this script writes
+  field-notes/index.html          the newest entry: slider on the left, article on the right
+  field-notes/<slug>/index.html   one page per entry, same hero, slider and layout, that entry active
   assets/og/<slug>.jpg            1200x630 Open Graph image per entry   (--og, needs Playwright + Edge)
   feed.xml                        RSS 2.0, same order as the slider
   sitemap.xml, robots.txt, 404.html
 
+The slider is the About page career timeline component (ol.timeline > li > .tl-btn with a <b>
+label, plus a .tl-pop preview); each entry is a link to /field-notes/<slug>/.
+
 Usage:  python tools/build_site.py [--og]
-Re-run it after editing an entry on field-notes/index.html.
+Re-run it after editing tools/field-notes-source.html. Do not edit the generated field-notes pages.
 """
 import html
 import re
@@ -63,9 +69,13 @@ def parse_date(when):
 
 
 # ---------------------------------------------------------------- parse the slider page
-FN = read("field-notes/index.html")
+FN = read("tools/field-notes-source.html")
+HEAD_FN = FN[:FN.index("<style>")]  # head of /field-notes/ (title, description, canonical, OG)
 STYLE_FN = re.search(r"<style>(.*?)</style>", FN, re.S).group(1)
 HEADER_FN = re.search(r'<header class="nav">.*?</header>', FN, re.S).group(0)
+HERO_FN = re.search(r'<section class="hero" id="top">.*?</section>', FN, re.S).group(0)
+SEC_HEAD_FN = re.search(r'<div class="sec-head">.*?</div>', FN, re.S).group(0)
+SCRIPT_FN = re.search(r"<script>.*?</script>", FN, re.S).group(0)
 FOOTER = re.search(r'<footer class="site-footer">.*?</footer>', FN, re.S).group(0)
 FONT_FACES = "\n".join(re.findall(r"@font-face\{[^}]*\}", STYLE_FN))
 
@@ -93,8 +103,10 @@ for slug in order:
         desc = clip(text_of(lead_m.group(1)))
     else:
         desc = f"{title}: a Field Notes article by Odin Anderson, coming soon."
+    # one line for the slider's quick preview: the subtitle, else a short description
+    line = sub or (clip(text_of(lead_m.group(1)), 110) if lead_m else "Full article coming soon.")
     ENTRIES.append(dict(
-        slug=slug, title=title, sub=sub, soon=soon, body=body, desc=desc,
+        slug=slug, title=title, sub=sub, soon=soon, body=body, desc=desc, line=line,
         when=text_of(when_m.group(1)) if when_m else "",
         preview=prev_m.group(2) if prev_m else "",
         preview_alt=html.unescape(prev_m.group(1)) if prev_m else "",
@@ -130,34 +142,32 @@ def head(*, title, desc, url, og_title, og_desc, og_image, og_alt, og_type="webs
 """
 
 
-# ---------------------------------------------------------------- article pages
-ARTICLE_CSS = """
-section.block.article-page{padding:8.5rem 0 4.5rem}
-.fn-article{max-width:52rem}
-.fn-back{margin:0 0 1.6rem;font-family:var(--f-mono);font-size:.8rem;letter-spacing:.04em}
-.fn-back a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(201,207,232,.35);padding-bottom:.1rem}
-.fn-back a:hover{color:var(--teal);border-bottom-color:var(--teal)}
-.fn-article .fn-title{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.2}
-.fn-article .fn-preview img{max-height:none;aspect-ratio:auto}
-.fn-pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:3rem;padding-top:1.6rem;border-top:1px solid var(--line)}
-.fn-pn a{display:block;border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;text-decoration:none;color:var(--ink);background:rgba(14,16,48,.4)}
-.fn-pn a:hover{border-color:var(--teal)}
-.fn-pn span{display:block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.3rem}
-.fn-pn b{display:block;font-family:var(--f-head);font-size:.92rem;line-height:1.35}
-.fn-pn .pn-older{grid-column:2;text-align:right}
-@media(max-width:600px){
- section.block.article-page{padding:9.5rem 0 3rem}
- .fn-pn{grid-template-columns:minmax(0,1fr)}
- .fn-pn .pn-older{grid-column:auto}
-}
-/* ==== page-start spacing: nav-based pages (2026-12-30) ==== */
-.nav{position:relative}
-section.block.article-page,.lost{padding-top:28px}
-@media(max-width:600px){
- section.block.article-page,.lost{padding-top:20px}
-}
-/* ==== end page-start spacing ==== */
-"""
+# ---------------------------------------------------------------- Field Notes pages
+def slider(active, own_page):
+    """The career-timeline slider; `active` is the entry shown on this page."""
+    lis = []
+    for e in ENTRIES:
+        s, on = e["slug"], e["slug"] == active
+        cls = ' class="now active"' if on else ""
+        cur = (' aria-current="page"' if own_page else ' aria-current="true"') if on else ""
+        label = e["when"] or "Coming soon"
+        lis.append(
+            f'<li data-entry="{s}"{cls}>\n'
+            f'<a aria-controls="fnp-{s}" aria-expanded="false"{cur} class="tl-btn" href="/field-notes/{s}/">'
+            f'<b>{esc(label)}</b>{esc(e["title"])}</a>\n'
+            f'<div aria-label="{esc(e["title"])}: preview" class="tl-pop" id="fnp-{s}" role="region"><div>'
+            f'<h4>{esc(e["title"])}</h4><p>{esc(e["line"])}</p></div></div>\n</li>')
+    return ('<nav aria-label="Field Notes timeline" class="fn-rail">'
+            '<ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">\n'
+            + "\n".join(lis) + "\n</ol></nav>")
+
+
+def hash_redirect():
+    """Old /field-notes/#<slug> links open the note's own page (replace, so Back doesn't bounce)."""
+    slugs = ",".join(f"'{e['slug']}'" for e in ENTRIES)
+    return ("<script>(function(){var s=[" + slugs + "],h=location.hash.slice(1);"
+            "try{h=decodeURIComponent(h)}catch(e){}"
+            "if(s.indexOf(h)>=0)location.replace('/field-notes/'+h+'/');})();</script>\n")
 
 
 def og_image_url(e):
@@ -169,11 +179,16 @@ def og_alt(e):
     return f"Field Notes by Odin Anderson: {t}"
 
 
-def article_page(i, e):
+def fn_page(i, e, index=False):
+    """/field-notes/ (index=True, newest entry) or /field-notes/<slug>/: hero, slider, article."""
     url = f"{SITE}/field-notes/{e['slug']}/"
     full = e["title"] + (f" — {e['sub']}" if e["sub"] else "")
-    body = re.sub(r'<a class="fn-perma"[^>]*>.*?</a>', "", e["body"])
-    body = re.sub(r'<h2 class="fn-title">(.*?)</h2>', r'<h1 class="fn-title">\1</h1>', body, count=1, flags=re.S)
+    body, hero = e["body"], HERO_FN
+    if not index:
+        # the note's own page: its title is the page's h1, so the shared hero heading becomes a styled <p>
+        body = re.sub(r'<a class="fn-perma"[^>]*>.*?</a>', "", body)
+        body = re.sub(r'<h2 class="fn-title">(.*?)</h2>', r'<h1 class="fn-title">\1</h1>', body, count=1, flags=re.S)
+        hero = re.sub(r"<h1>(.*?)</h1>", r'<p class="hero-h1">\1</p>', hero, count=1, flags=re.S)
     dt = parse_date(e["when"])
     extra = '<meta property="article:author" content="Odin Anderson">\n'
     if dt:
@@ -185,24 +200,28 @@ def article_page(i, e):
     if i < len(ENTRIES) - 1:
         o = ENTRIES[i + 1]
         pn.append(f'<a class="pn-older" href="/field-notes/{o["slug"]}/" rel="next"><span>Older →</span><b>{esc(o["title"])}</b></a>')
-    return head(
-        title=f"{full} · Field Notes · Beach Monkey",
-        desc=e["desc"], url=url, og_title=full, og_desc=e["desc"],
-        og_image=og_image_url(e), og_alt=og_alt(e), og_type="article", extra_meta=extra,
-    ) + f"""<style>{STYLE_FN}{ARTICLE_CSS}</style></head>
+    if index:
+        top = HEAD_FN + hash_redirect()
+    else:
+        top = head(
+            title=f"{full} · Field Notes · Beach Monkey",
+            desc=e["desc"], url=url, og_title=full, og_desc=e["desc"],
+            og_image=og_image_url(e), og_alt=og_alt(e), og_type="article", extra_meta=extra,
+        )
+    return top + f"""<style>{STYLE_FN}</style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div aria-hidden="true" class="stars"></div>
 {HEADER_FN}
 <main id="main">
-<section class="block article-page"><div class="wrap fn-article">
-<p class="fn-back"><a href="/field-notes/#{e['slug']}">← All Field Notes</a></p>
-<article class="fn-read" data-entry="{e['slug']}" id="article-{e['slug']}">{body}</article>
-<nav aria-label="More Field Notes" class="fn-pn">{''.join(pn)}</nav>
-</div></section>
+{hero}
+<section class="block a3-first" id="field-notes"><div class="wrap">{SEC_HEAD_FN}<div class="fn-md">{slider(e['slug'], not index)}
+<div class="fn-main" id="fn-main"><article class="fn-read" data-entry="{e['slug']}" id="article-{e['slug']}">{body}</article>
+<nav aria-label="More Field Notes" class="fn-pn">{''.join(pn)}</nav></div>
+</div></div></section>
 </main>
 {FOOTER}
-</body></html>
+{SCRIPT_FN}</body></html>
 """
 
 
@@ -373,13 +392,14 @@ def render_og():
 
 
 def main():
+    write("field-notes/index.html", fn_page(0, ENTRIES[0], index=True))
     for i, e in enumerate(ENTRIES):
-        write(f"field-notes/{e['slug']}/index.html", article_page(i, e))
+        write(f"field-notes/{e['slug']}/index.html", fn_page(i, e))
     write("feed.xml", feed())
     write("sitemap.xml", sitemap())
     write("robots.txt", ROBOTS)
     write("404.html", page_404())
-    print(f"{len(ENTRIES)} article pages, feed.xml, sitemap.xml, robots.txt, 404.html")
+    print(f"field-notes/index.html, {len(ENTRIES)} article pages, feed.xml, sitemap.xml, robots.txt, 404.html")
     if "--og" in sys.argv:
         render_og()
 
