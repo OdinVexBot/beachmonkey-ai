@@ -395,9 +395,8 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 .tl-pop li{padding:0 0 .35rem;color:var(--muted)}
 .tl-pop li::before{content:none}
 .tl-pop .role{display:block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.6rem}
-/* details expand in place under the entry (the career slider's narrow-screen behaviour), at every width:
-   the career's wide-screen card floats left of the line, which would run off the viewport here, and a card
-   to the right of the entry would cover the article */
+/* the career slider's narrow-screen rules, kept verbatim; on Field Notes they are overridden below by a
+   floating card to the right of the entry (wide screens) or hidden (phone/tablet), so nothing reflows */
 .tl-pop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
 .tl-pop>div{overflow:hidden;padding:0 .9rem 0 1.2rem}
 .timeline li.open .tl-pop{grid-template-rows:1fr}
@@ -406,6 +405,29 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 /* --- end career timeline CSS --- */
 .tl-pop h4{font-size:.88rem;margin:0 0 .3rem}
 .tl-pop p{margin:0;font-size:.9rem;line-height:1.5}
+/* Field Notes preview: the career card (background, border, radius, shadow, arrow, fade/slide), floating to
+   the RIGHT of the hovered/focused entry over the article. position:fixed lets it escape the rail's
+   overflow clipping; the slider script places it beside the entry and clamps it inside the viewport.
+   It never takes up space, so the list does not move. */
+@media (min-width:901px){
+  .fn-slider.timeline .tl-pop{display:block;position:fixed;left:0;top:0;width:min(22rem,calc(100vw - 2rem));z-index:30;box-sizing:border-box;padding:1.1rem 1.3rem;border-radius:14px;
+    background:linear-gradient(180deg,rgba(20,26,56,.97),rgba(10,11,30,.97));border:1px solid rgba(94,234,212,.4);box-shadow:0 18px 50px rgba(3,3,13,.7),0 0 30px rgba(94,234,212,.12);
+    opacity:0;visibility:hidden;transform:translateX(-10px);pointer-events:none;transition:opacity .22s,transform .22s,visibility 0s .22s}
+  .fn-slider.timeline li .tl-pop>div{overflow:visible;padding:0}
+  .fn-slider.timeline .tl-pop::after{content:"";position:absolute;left:-7px;top:var(--fn-arrow,1.25rem);width:12px;height:12px;margin-top:-6px;background:rgba(19,24,52,.97);border-bottom:1px solid rgba(94,234,212,.4);border-left:1px solid rgba(94,234,212,.4);transform:rotate(45deg)}
+  .fn-slider.timeline li.open .tl-pop{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .22s}
+}
+@media (max-width:900px){.fn-slider.timeline .tl-pop{display:none}}
+@media (prefers-reduced-motion:reduce){.fn-slider.timeline .tl-pop{transition:none!important}}
+/* sleek themed scrollbar for the slider box: thin teal thumb on a clear track, like the eyebrows */
+.fn-rail::-webkit-scrollbar{width:6px;height:6px}
+.fn-rail::-webkit-scrollbar-track{background:transparent}
+.fn-rail::-webkit-scrollbar-thumb{background:rgba(94,234,212,.45);border-radius:999px}
+.fn-rail::-webkit-scrollbar-thumb:hover{background:var(--teal)}
+.fn-rail::-webkit-scrollbar-corner{background:transparent}
+/* Firefox (no ::-webkit-scrollbar): the standard properties. Chrome 121+ would let these override the 6px
+   rules above with its wider "thin" bar, so they are applied only where ::-webkit-scrollbar is unsupported */
+@supports not selector(::-webkit-scrollbar){.fn-rail{scrollbar-width:thin;scrollbar-color:rgba(94,234,212,.55) transparent}}
 .fn-main{min-width:0}
 .fn-read[hidden]{display:none}
 .fn-meta{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:0 0 .6rem}
@@ -579,14 +601,38 @@ section.block.a3-first{padding-top:28px}
   (function(){
     var tl=document.getElementById('fn-slider'); if(!tl) return;
     var items=[].slice.call(tl.children), home=tl.querySelector('li.now'), rail=tl.parentElement;
+    // the preview card floats beside the entry only in the two-column layout; on phone/tablet there is no card
+    var wide=window.matchMedia('(min-width:901px)');
+    // place the open entry's card to the right of its button, clamped inside the viewport (position:fixed)
+    function place(li){
+      var pop=li.querySelector('.tl-pop'); if(!pop) return;
+      var b=li.querySelector('.tl-btn').getBoundingClientRect(), m=12;
+      var vw=document.documentElement.clientWidth, vh=window.innerHeight, w=pop.offsetWidth, h=pop.offsetHeight;
+      var left=Math.max(m,Math.min(b.right+14,vw-w-m));
+      var top=Math.max(m,Math.min(b.top-6,vh-h-m));
+      var mid=b.top+Math.min(b.height,44)/2;
+      pop.style.left=left+'px'; pop.style.top=top+'px';
+      pop.style.setProperty('--fn-arrow',Math.max(16,Math.min(h-16,mid-top))+'px');
+    }
     function set(li,open){
+      open=open&&wide.matches;
       items.forEach(function(x){
         var on=x===li;
+        if(on&&open) place(x);
         x.classList.toggle('active',on);
         x.classList.toggle('open',on&&open);
         x.querySelector('.tl-btn').setAttribute('aria-expanded',String(on&&open));
       });
     }
+    // keep an open card beside its entry while the page or the slider box scrolls
+    var raf=0;
+    function follow(){
+      if(raf) return;
+      raf=requestAnimationFrame(function(){raf=0; var o=tl.querySelector('li.open'); if(o) place(o);});
+    }
+    window.addEventListener('scroll',follow,{passive:true});
+    window.addEventListener('resize',function(){if(!wide.matches&&tl.querySelector('li.open')) reset(); else follow();});
+    rail.addEventListener('scroll',follow,{passive:true});
     function reset(){set(home,false)}
     var hoverable=window.matchMedia('(hover:hover) and (pointer:fine)');
     var lastScroll=0; function scrolled(){lastScroll=Date.now()}

@@ -24,9 +24,12 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
   * console errors, failed requests (excluding /explore/), horizontal overflow at 1280 and 390
   * Field Notes: click (1280), tap (390, touch) and Enter open the note's own page with that entry
     active and its article shown; Back/Forward work; /field-notes/#<slug> is replaced by the note page
-    (Back skips it), unknown hashes stay; hover/focus opens the preview inline without covering the
-    article; vertical timeline on phone; deep links and /field-notes/ load at scrollY 0 with the
-    active entry visible inside the slider box
+    (Back skips it), unknown hashes stay; hover and keyboard focus open the preview as a fixed card
+    floating right of the entry (outside the rail's clip), inside the viewport for the first and last
+    entries, without moving the slider items; Escape/mouseleave close it; no pop-up on phone; vertical
+    timeline on phone; deep links and /field-notes/ load at scrollY 0 with the active entry visible
+    inside the slider box
+  * every custom scroll area (overflow auto/scroll) has the thin teal scrollbar (webkit + Firefox rules)
   * page-start spacing from 320 to 1440px: 28px (desktop) / 20px (<=600px) from the hero, or the nav
     on article pages and 404, to the first content; home content left edge matches the other pages;
     desktop home sidebar card starts level with the main column; home pillar cards are equal height
@@ -342,8 +345,8 @@ def main():
     about_html = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     career_css = about_html.split("/* Ported from the live beachmonkey.ai home page: career timeline */", 1)[1]
     career_css = career_css.split("</style>", 1)[0]
-    # every career rule, except the wide-screen floating card (Field Notes uses the inline expansion
-    # at every width so the preview never covers the article) and the media-query wrappers
+    # every career rule, except the wide-screen left-floating card (Field Notes floats its own card to the
+    # RIGHT of the entry, position:fixed, overriding these rules) and the media-query wrappers
     career_rules, skip = [], False
     for ln in career_css.splitlines():
         s = ln.strip()
@@ -392,6 +395,16 @@ def main():
             css_bad.append(f"{u}: missing career rules {miss[:3]}")
         if "right:calc(100% + 2.8rem)" in style:
             css_bad.append(f"{u}: floating card to the left of the line")
+        if not re.search(r"@media \(min-width:901px\)\{\s*\.fn-slider\.timeline \.tl-pop\{display:block;position:fixed;", style):
+            css_bad.append(f"{u}: preview is not a fixed floating card on wide screens")
+        if "@media (max-width:900px){.fn-slider.timeline .tl-pop{display:none}}" not in style:
+            css_bad.append(f"{u}: preview not hidden on phone/tablet")
+        sb_need = (".fn-rail::-webkit-scrollbar{width:6px", ".fn-rail::-webkit-scrollbar-track{background:transparent}",
+                   ".fn-rail::-webkit-scrollbar-thumb{background:rgba(94,234,212,.45);border-radius:999px}",
+                   "@supports not selector(::-webkit-scrollbar){.fn-rail{scrollbar-width:thin;scrollbar-color:")
+        sb_miss = [k for k in sb_need if k not in style]
+        if sb_miss:
+            css_bad.append(f"{u}: themed scrollbar rules missing {sb_miss}")
         js = "".join(re.findall(r"<script>(.*?)</script>", t, re.S))
         js_miss = [k for k in js_need if k not in js]
         if js_miss:
@@ -400,10 +413,20 @@ def main():
             js_bad.append(f"{u}: scrollIntoView / window.scrollTo / preventDefault in the page")
     check("slider", f"slider markup is the career component on {len(fn_pages)} Field Notes pages "
           "(ol.timeline > li > a.tl-btn link with <b> label + .tl-pop)", not markup_bad, "\n".join(markup_bad))
-    check("slider", f"career timeline CSS rules present verbatim ({len(career_rules)} rules, no left-floating card)",
+    check("slider", f"career timeline CSS rules present verbatim ({len(career_rules)} rules, no left-floating card); "
+          "fixed right-floating preview card, hidden on phone; thin teal scrollbar on the slider box",
           not css_bad, "\n".join(css_bad))
     check("slider", "career interaction script (hover+scroll guard, focus, tap, mouseleave/focusout/Escape), no page scrolling",
           not js_bad, "\n".join(js_bad))
+    sa_bad, n_sa = [], 0
+    for f in html_files:
+        st = "".join(re.findall(r"<style>(.*?)</style>", f.read_text(encoding="utf-8"), re.S))
+        for sel in re.findall(r"(?:^|[}\s])([.#][\w-]+)\{[^}]*overflow(?:-[xy])?:(?:auto|scroll)", st):
+            n_sa += 1
+            if f"{sel}::-webkit-scrollbar-thumb{{" not in st or f"{sel}{{scrollbar-width:thin;" not in st:
+                sa_bad.append(f"{f.relative_to(ROOT).as_posix()}: {sel}")
+    check("slider", f"every custom scroll area has the thin themed scrollbar ({n_sa} in {len(html_files)} pages)",
+          not sa_bad, "\n".join(sa_bad))
     check("slider", "each page's own entry is active (/field-notes/ = newest) with its article on the right",
           not act_bad, "\n".join(act_bad))
     src =(ROOT / "tools" / "field-notes-source.html").read_text(encoding="utf-8")
@@ -539,9 +562,33 @@ FN_STATE_JS = """() => {
 }"""
 FN_POP_JS = """(slug) => {
   const li = document.querySelector('#fn-slider > li[data-entry="' + slug + '"]');
-  const p = li.querySelector('.tl-pop').getBoundingClientRect(), m = document.getElementById('fn-main').getBoundingClientRect();
-  return {open: li.classList.contains('open'), h: p.height, left: p.left, right: p.right, mainLeft: m.left};
+  const pop = li.querySelector('.tl-pop'), cs = getComputedStyle(pop);
+  const p = pop.getBoundingClientRect(), b = li.querySelector('.tl-btn').getBoundingClientRect();
+  const r = document.querySelector('.fn-rail').getBoundingClientRect();
+  return {open: li.classList.contains('open'), position: cs.position, visible: cs.visibility === 'visible' && +cs.opacity > 0.9,
+          h: p.height, w: p.width, left: p.left, right: p.right, top: p.top, bottom: p.bottom,
+          btnRight: b.right, btnTop: b.top, btnBottom: b.bottom, railRight: r.right,
+          vw: document.documentElement.clientWidth, vh: window.innerHeight};
 }"""
+# every slider item's box (page coordinates + the rail's scroll), to prove previews never move the list
+FN_ITEMS_JS = """() => {
+  const rail = document.querySelector('.fn-rail');
+  return [rail.scrollHeight, ...[...document.querySelectorAll('#fn-slider > li')].map(li => {
+    const r = li.getBoundingClientRect();
+    return [Math.round(r.left + scrollX), Math.round(r.top + scrollY + rail.scrollTop), Math.round(r.width), Math.round(r.height)];
+  })];
+}"""
+FN_ANY_POP_VISIBLE_JS = """() => [...document.querySelectorAll('#fn-slider .tl-pop')].some(p => {
+  const cs = getComputedStyle(p), r = p.getBoundingClientRect();
+  return cs.display !== 'none' && cs.visibility === 'visible' && +cs.opacity > 0 && r.height > 0;
+})"""
+
+
+def pop_ok(p):
+    """Floating card: fixed, visible, right of its entry (past the rail's clip edge), inside the viewport."""
+    return (p["open"] and p["visible"] and p["position"] == "fixed" and p["h"] > 20
+            and p["left"] >= p["btnRight"] - 1 and p["right"] > p["railRight"]
+            and p["left"] >= 0 and p["top"] >= 0 and p["right"] <= p["vw"] and p["bottom"] <= p["vh"])
 FN_VERTICAL_JS = """() => {
   const tl = document.getElementById('fn-slider'), li = tl.children;
   const a = li[0].getBoundingClientRect(), b = li[1].getBoundingClientRect();
@@ -585,28 +632,69 @@ def fn_browser_checks(br, base, width):
     if not touch:
         # keyboard: focus opens the preview, Enter opens the note page
         page.goto(base + "/field-notes/", wait_until="networkidle")
+        settle()
+        before = page.evaluate(FN_ITEMS_JS)
         page.locator('#fn-slider > li[data-entry="vrp-offer-modeler"] > a.tl-btn').focus()
         page.wait_for_timeout(400)
         foc = state()
+        fpop = page.evaluate(FN_POP_JS, "vrp-offer-modeler")
+        after = page.evaluate(FN_ITEMS_JS)
+        page.keyboard.press("Escape"); page.wait_for_timeout(300)
+        esc_closed = state()["open"] is None and not page.evaluate(FN_ANY_POP_VISIBLE_JS)
+        page.locator('#fn-slider > li[data-entry="vrp-offer-modeler"] > a.tl-btn').focus()
+        page.wait_for_timeout(300)
         page.keyboard.press("Enter")
         page.wait_for_url("**/field-notes/vrp-offer-modeler/", wait_until="networkidle")
         ent = state()
-        check("fn-browser", f"{g} keyboard focus opens the preview, Enter opens the note page",
-              foc["open"] == "vrp-offer-modeler" and ent["active"] == ent["article"] == "vrp-offer-modeler",
-              f"{foc}\n{ent}")
-        # hover opens the preview inline (not over the article); leaving returns to the current note
+        check("fn-browser", f"{g} keyboard focus opens the floating preview card, Escape closes it, Enter opens the note page",
+              foc["open"] == "vrp-offer-modeler" and pop_ok(fpop) and esc_closed
+              and ent["active"] == ent["article"] == "vrp-offer-modeler", f"{foc}\n{fpop}\nesc {esc_closed}\n{ent}")
+        check("fn-browser", f"{g} keyboard focus preview does not move the slider items", before == after,
+              f"{before}\n{after}")
+        # hover opens the card to the right of the entry; leaving returns to the current note
         page.goto(base + "/field-notes/strong-period/", wait_until="networkidle")
         settle()
+        before = page.evaluate(FN_ITEMS_JS)
         hov = page.locator('#fn-slider > li[data-entry="starship-fleet-tracker"] > a.tl-btn')
         hov.hover(position={"x": 20, "y": 10}); page.wait_for_timeout(250)
         hov.hover(position={"x": 30, "y": 12}); page.wait_for_timeout(450)
         pop = page.evaluate(FN_POP_JS, "starship-fleet-tracker")
+        mid = page.evaluate(FN_ITEMS_JS)
         page.mouse.move(width - 5, 5); page.wait_for_timeout(300)
         back = state()
-        ok = (pop["open"] and pop["h"] > 10 and pop["left"] >= 0 and pop["right"] <= pop["mainLeft"]
-              and back["active"] == "strong-period" and back["open"] is None)
-        check("fn-browser", f"{g} hover opens the preview inline beside the article (not over it); mouseleave resets",
-              ok, f"{pop}\n{back}")
+        gone = not page.evaluate(FN_ANY_POP_VISIBLE_JS)
+        check("fn-browser", f"{g} hover floats the preview card right of the entry, over the article, inside the viewport; "
+              "mouseleave closes it", pop_ok(pop) and back["active"] == "strong-period" and back["open"] is None and gone,
+              f"{pop}\n{back}\ngone {gone}")
+        check("fn-browser", f"{g} hover preview does not move the slider items", before == mid, f"{before}\n{mid}")
+        # entries near the top and the bottom of the slider: the card is clamped inside the viewport
+        clamp_bad = []
+        for vh in (900, 600):
+            page.set_viewport_size({"width": width, "height": vh})
+            page.goto(base + "/field-notes/", wait_until="networkidle")
+            settle()
+            for slug in ("progress-not-peaks", "dramatic-pause"):
+                page.locator(f'#fn-slider > li[data-entry="{slug}"] > a.tl-btn').focus()
+                page.wait_for_timeout(400)
+                p = page.evaluate(FN_POP_JS, slug)
+                if not pop_ok(p):
+                    clamp_bad.append(f"{vh}px tall, {slug}: {p}")
+            page.evaluate("document.activeElement.blur()")
+            page.mouse.move(width - 5, 5)
+        page.set_viewport_size({"width": width, "height": 900})
+        check("fn-browser", f"{g} preview cards for the first and last entries stay inside the viewport (900 and 600px tall)",
+              not clamp_bad, "\n".join(clamp_bad))
+    else:
+        # phone/touch: no floating card, even on keyboard focus, and nothing in the list moves
+        page.goto(base + "/field-notes/", wait_until="networkidle")
+        settle()
+        before = page.evaluate(FN_ITEMS_JS)
+        page.locator('#fn-slider > li[data-entry="wodin"] > a.tl-btn').focus()
+        page.wait_for_timeout(400)
+        after = page.evaluate(FN_ITEMS_JS)
+        shown = page.evaluate(FN_ANY_POP_VISIBLE_JS)
+        check("fn-browser", f"{g} no preview pop-up on phone (tap opens the note) and focus does not move the slider items",
+              not shown and before == after, f"shown {shown}\n{before}\n{after}")
 
     # old hash links: replaced by the note page (Back skips the hash URL); unknown hashes stay
     page.goto(base + "/about/", wait_until="networkidle")
