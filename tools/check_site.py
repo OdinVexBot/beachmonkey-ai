@@ -17,9 +17,18 @@ Static checks
   * no "BeachMonkey.AI", no .ttf references
   * required metadata on every page
   * home: no offer line under the hero tagline, no quote, no About line/pill; three even pillar cards
-    (one paragraph, exactly one proof link each); the Field Notes sidebar lists only the five written notes
+    (one paragraph, exactly one proof link each); the Field Notes sidebar lists five written notes, Starship Fleet
+    Tracker first; the What I do narrative is first person
   * feed.xml and sitemap.xml parse and contain only absolute https://beachmonkey.ai URLs
-  * every slider entry has its article page, OG image, feed item and sitemap entry
+  * every slider entry has its article page, OG image, feed item and sitemap entry; feed and sitemap follow the
+    slider order
+  * two groups: the dated timeline (newest first, /field-notes/ opens on Starship Fleet Tracker), then the heading
+    "More stories coming soon" and the undated entries; Newer/Older only within the dated timeline, Previous/Next
+    only within the undated group
+  * content review round 1: the Field Notes intro (and index/RSS descriptions); coming-soon pages show one
+    first-person teaser and a single Coming soon marker at the top; seven rewritten journey subtitles everywhere;
+    the two Durable Resilience health articles (Strong, Period and Progress, Not Peaks) are absent: no pages,
+    share images, photo, links, feed or sitemap items, and their URLs return the 404 page
 Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP server)
   * console errors, failed requests (excluding /explore/), horizontal overflow at 1280 and 390
   * Field Notes: click (1280), tap (390, touch) and Enter switch notes in place: three selections swap the
@@ -72,6 +81,41 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://beachmonkey.ai"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 EXTERNAL_PATHS = ("/explore/",)  # served by another repo on the same domain
+
+# the undated entries sit below the dated timeline under this heading (a list item that is not an entry)
+GROUP_LABEL = "More stories coming soon"
+GROUP_LI = f'<li class="fn-group"><h3 class="fn-group-label" id="fn-more">{GROUP_LABEL}</h3></li>'
+# the journey subtitles rewritten in the first content review: slug -> (title, old subtitle, new subtitle)
+NEW_SUBTITLES = {
+    "deepseek-moment": ("The Reasoning Spark", "The DeepSeek moment", "The Reasoning Model That Got Me Building Again"),
+    "dramatic-pause": ("What My 12-Year-Old Self Knew", "The dramatic pause", "Back to Science, Math and Technology"),
+    "first-flock": ("My First Flock", "Back from treatment: the first flock", "Starting a Flock of AI Agents"),
+    "personal-context-repo": ("The Day My Agents' Memory Became Mine", "The sentinel event: personal context repo",
+                              "Putting What My Agents Knew in One Place"),
+    "grok-bot-switch": ("Firing Myself as Sysadmin", "The switch to Grok Bot", "Moving My Agents to Grok Bot"),
+    "human-in-the-loop": ("Meet Me Where I'm At", "Human in the loop: agents meet him where he's at",
+                          "Bringing Agent Work Into the Tools I Already Use"),
+    "private-network": ("A Private Core and a Dumb Edge", "Private network architecture",
+                        "Keeping My Agents on a Private Network"),
+}
+# the two Durable Resilience health articles, removed in the first content review (health, not tech)
+REMOVED_SLUGS = ("strong-period", "progress-not-peaks")
+REMOVED_PATHS = ("field-notes/strong-period", "field-notes/progress-not-peaks", "assets/og/strong-period.jpg",
+                 "assets/og/progress-not-peaks.jpg", "assets/strong.jpg")
+REMOVED_PATTERNS = ("strong-period", "progress-not-peaks", "Strong, Period", "Progress, Not Peaks", "strong.jpg",
+                    "Durable Resilience", "durableresilience", "Starting Strength Training")
+THIRD_PERSON = r"(?i)\b(?:he|his|him|himself)\b|\bOdin\b"
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december"]
+
+
+def when_key(when):
+    """The last date a label names ("May 5, 2026", "Late June – July 2026"), as (year, month, day); 0 if missing."""
+    last = re.split(r"\s+[–-]\s+", when or "")[-1].lower()
+    year = re.search(r"\b(\d{4})\b", last)
+    month = next((i + 1 for i, m in enumerate(MONTHS) if m in last), 0)
+    day = re.search(r"\b(\d{1,2}),", last)
+    return (int(year.group(1)) if year else 0, month, int(day.group(1)) if day else 0)
 
 results = []  # (group, name, ok, detail)
 
@@ -289,23 +333,33 @@ def main():
           f"got {got}")
     side = re.search(r'<aside aria-label="Latest Field Notes"[^>]*>(.*?)</aside>', home_body, re.S)
     side_t = side.group(1) if side else ""
-    want_notes = [("strong-period", "December 18, 2026", "Strong, Period", "Starting Strength Training for Men Over 50"),
-                  ("starship-fleet-tracker", "December 5, 2026", "Starship Fleet Tracker", "A Starship View You Can Trust"),
+    want_notes = [("starship-fleet-tracker", "December 5, 2026", "Starship Fleet Tracker", "A Starship View You Can Trust"),
                   ("wodin", "September 14, 2026", "WODin", "A Workout App With No Server"),
                   ("galactic-colonization-simulator", "September 3, 2026", "Galactic Colonization Simulator",
                    "So Where Is Everybody?"),
-                  ("vrp-offer-modeler", "May 5, 2026", "VRP Offer Modeler", "Is the Package Enough?")]
+                  ("vrp-offer-modeler", "May 5, 2026", "VRP Offer Modeler", "Is the Package Enough?"),
+                  ("spacecraft-flight-simulator", "April 17, 2026", "Spacecraft Flight Simulator",
+                   "From a Chat to a Flight Plan")]
     notes = re.findall(r'<a class="sb-item uniform" href="/field-notes/([a-z0-9-]+)/"><span class="sb-text">'
                        r'<span class="sb-when">([^<]+)</span><span class="sb-title">([^<]+)</span>'
                        r'<span class="sb-teaser">([^<]+)</span></span></a>', side_t)
-    check("home", "Field Notes sidebar lists only the five written notes (date, title, subtitle), no tags",
-          notes == want_notes and side_t.count('class="sb-item') == 5 and 'class="tag' not in side_t
-          and "Coming soon" not in side_t and "progress-not-peaks" not in side_t
+    check("home", "Field Notes sidebar lists five written notes, Starship Fleet Tracker first (date, title, subtitle), "
+          "no tags", notes == want_notes and side_t.count('class="sb-item') == 5 and 'class="tag' not in side_t
+          and "Coming soon" not in side_t and "progress-not-peaks" not in side_t and "strong-period" not in side_t
           and '<a class="rail-more" href="/field-notes/">All Field Notes →</a>' in side_t,
           f"got {notes}")
+    # first person throughout: the narrative under "What I do" (the brand name, email and copyright stay)
+    what = re.search(r'<section class="hc-what" id="what">\s*<div class="sec-head">.*?<p class="lead">(.*?)</p>',
+                     home_body, re.S)
+    check("home", "the What I do narrative is first person",
+          bool(what) and what.group(1) == "AI is the newest wave, and like the waves before it, it rewards the people "
+          "who learn to put it to work. I explore what’s new, explain what’s real, and build what helps, so small "
+          "businesses can get the value without the hype."
+          and "Odin explores" not in home_body, what.group(1) if what else "no lead")
 
     # ---------------- feed / sitemap
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    ch, items = None, []
     try:
         feed = ET.parse(ROOT / "feed.xml").getroot()
         ch = feed.find("channel")
@@ -334,8 +388,13 @@ def main():
     # ---------------- article pages
     fn_html = (ROOT / "field-notes" / "index.html").read_text(encoding="utf-8")
     order = re.findall(r'<li data-entry="([a-z0-9-]+)"', fn_html)
+    # the two groups: the dated timeline, then the undated entries after the group heading
+    split = fn_html.split(GROUP_LI, 1)
+    dated = re.findall(r'<li data-entry="([a-z0-9-]+)"', split[0])
+    undated = re.findall(r'<li data-entry="([a-z0-9-]+)"', split[1]) if len(split) == 2 else []
+    group_of = {s: (dated if s in dated else undated) for s in order}
     prob = []
-    for i, slug in enumerate(order):
+    for slug in order:
         url = f"{SITE}/field-notes/{slug}/"
         page = ROOT / "field-notes" / slug / "index.html"
         if not page.exists():
@@ -352,12 +411,163 @@ def main():
         refs = [r for _, r in p.refs]
         if not any(r.startswith("/field-notes/#") or r == "/field-notes/" for r in refs):
             prob.append(f"{slug}: no link back to Field Notes")
-        if i > 0 and f"/field-notes/{order[i-1]}/" not in refs:
-            prob.append(f"{slug}: no newer link")
-        if i < len(order) - 1 and f"/field-notes/{order[i+1]}/" not in refs:
-            prob.append(f"{slug}: no older link")
-    check("articles", f"{len(order)} slider entries have article pages, OG images, permalinks, prev/next", not prob, "\n".join(prob))
+        # Newer/Older within the dated timeline, Previous/Next within the undated group, never across the groups
+        grp = group_of[slug]
+        j = grp.index(slug)
+        t = page.read_text(encoding="utf-8")
+        pn = re.search(r'<nav aria-label="More Field Notes" class="fn-pn">(.*?)</nav>', t, re.S)
+        got = re.findall(r'<a class="(pn-[a-z]+)" href="/field-notes/([a-z0-9-]+)/" rel="(prev|next)"><span>([^<]+)</span>',
+                         pn.group(1) if pn else "")
+        back, fwd = (("pn-newer", "← Newer"), ("pn-older", "Older →")) if grp is dated else \
+            (("pn-prev", "← Previous"), ("pn-next", "Next →"))
+        want = ([(back[0], grp[j - 1], "prev", back[1])] if j > 0 else []) \
+            + ([(fwd[0], grp[j + 1], "next", fwd[1])] if j < len(grp) - 1 else [])
+        if not pn or got != want or len(re.findall(r"<a\b", pn.group(1))) != len(want):
+            prob.append(f"{slug}: prev/next {got}, expected {want}")
+    check("articles", f"{len(order)} slider entries have article pages, OG images, permalinks; Newer/Older only within "
+          f"the dated timeline ({len(dated)}), Previous/Next only within the undated group ({len(undated)})",
+          not prob and dated and undated, "\n".join(prob))
     check("articles", "feed.xml order == slider order", links == [f"{SITE}/field-notes/{s}/" for s in order])
+    check("articles", "sitemap.xml order == slider order",
+          [l for l in locs if "/field-notes/" in l and l != f"{SITE}/field-notes/"]
+          == [f"{SITE}/field-notes/{s}/" for s in order])
+
+    # ---------------- the two groups: dated timeline newest first, then "More stories coming soon"
+    grp_bad = []
+    whens = {}
+    for slug in order:
+        m = re.search(rf'<li data-entry="{slug}"[^>]*>\s*<a [^>]*class="tl-btn"[^>]*><b>([^<]+)</b>', fn_html)
+        whens[slug] = html.unescape(m.group(1)) if m else None
+    if order[:1] != ["starship-fleet-tracker"]:
+        grp_bad.append(f"/field-notes/ opens on {order[:1]}, expected starship-fleet-tracker")
+    if any(whens[s] == "Coming soon" for s in dated) or any(whens[s] != "Coming soon" for s in undated):
+        grp_bad.append(f"dated entries {dated} / undated entries {undated} in the wrong group")
+    keys = [when_key(whens[s]) for s in dated]
+    if keys != sorted(keys, reverse=True):
+        grp_bad.append(f"dated timeline not newest first: {list(zip(dated, keys))}")
+    src_order = re.findall(r'<li data-entry="([a-z0-9-]+)">', (ROOT / "tools" / "field-notes-source.html").read_text(encoding="utf-8"))
+    if undated != [s for s in src_order if s in undated]:
+        grp_bad.append(f"undated group {undated} not in the source order")
+    for u, f, _ in [("/field-notes/", ROOT / "field-notes" / "index.html", None)] + \
+            [(f"/field-notes/{s}/", ROOT / "field-notes" / s / "index.html", None) for s in order]:
+        if not f.exists():
+            continue
+        t = f.read_text(encoding="utf-8")
+        ol = re.search(r'<ol aria-label="[^"]*" class="timeline fn-slider" id="fn-slider">(.*?)</ol>', t, re.S)
+        body = ol.group(1) if ol else ""
+        if body.count(GROUP_LI) != 1 or body.count('class="fn-group"') != 1 or "fn-group-label" not in body:
+            grp_bad.append(f"{u}: the group heading is not in the slider exactly once")
+            continue
+        before, after = body.split(GROUP_LI)
+        if re.findall(r'<li data-entry="([a-z0-9-]+)"', before) != dated or \
+                re.findall(r'<li data-entry="([a-z0-9-]+)"', after) != undated:
+            grp_bad.append(f"{u}: group heading not between the dated timeline and the undated entries")
+    css = re.search(r"<style>(.*?)</style>", fn_html, re.S).group(1)
+    for need in (".fn-slider.timeline>li.fn-group::before{content:none;display:none}", ".fn-group-label{",
+                 ".fn-pn .pn-older,.fn-pn .pn-next{grid-column:2;text-align:right}"):
+        if need not in css:
+            grp_bad.append(f"CSS lacks {need}")
+    check("groups", f"/field-notes/ opens on Starship Fleet Tracker; {len(dated)} dated entries newest first, then the "
+          f"heading \"{GROUP_LABEL}\" and {len(undated)} undated entries in the source order, on every Field Notes page",
+          not grp_bad, "\n".join(grp_bad))
+
+    # ---------------- the Field Notes intro, the index meta description and the RSS description
+    intro = "A timeline of what I've built, what it taught me, and how those lessons apply to a small business."
+    fn_idx = pages[ROOT / "field-notes" / "index.html"]
+    lead = re.search(r'<div class="sec-head" id="fn-head">.*?<p class="lead">(.*?)</p>', fn_html, re.S)
+    feed_desc = ch.findtext("description") if ch is not None else None
+    check("content", "Field Notes intro, index meta description and RSS description are the new intro",
+          bool(lead) and html.unescape(lead.group(1)) == intro and fn_idx.meta.get("description") == intro
+          and feed_desc == intro, f"{lead.group(1) if lead else None} | {fn_idx.meta.get('description')} | {feed_desc}")
+
+    # ---------------- coming-soon pages: one first-person teaser, one "Coming soon" marker at the top
+    soon_bad, n_soon = [], 0
+    for slug in order:
+        f = ROOT / "field-notes" / slug / "index.html"
+        if not f.exists():
+            continue
+        t = f.read_text(encoding="utf-8")
+        art = re.search(r'<article class="fn-read"[^>]*>(.*?)</article>', t, re.S)
+        a = art.group(1) if art else ""
+        if "tag-soon" not in a:
+            continue
+        n_soon += 1
+        words = re.sub(r"<[^>]+>", " ", a)
+        probs = []
+        if not a.lstrip().startswith('<p class="fn-meta">') or '<span class="tag tag-soon">Coming soon</span>' not in \
+                a.split("</p>", 1)[0]:
+            probs.append("no Coming soon marker at the top")
+        if len(re.findall(r"(?i)coming soon", words)) != 1:
+            probs.append(f"{len(re.findall(r'(?i)coming soon', words))} coming-soon markers")
+        n_lead = a.count('class="fn-lead"')
+        if n_lead != 1:
+            probs.append(f"{n_lead} teasers")
+        if "fn-points" in a or "<ul" in a or "<li" in a:
+            probs.append("outline bullets")
+        if "fn-soon-note" in a:
+            probs.append("bottom coming-soon note")
+        third = re.findall(THIRD_PERSON, words)
+        if third:
+            probs.append(f"third person: {third[:3]}")
+        if probs:
+            soon_bad.append(f"{slug}: {'; '.join(probs)}")
+    site_text = "".join(f.read_text(encoding="utf-8") for f in html_files) + (ROOT / "feed.xml").read_text(encoding="utf-8")
+    if "Full article coming soon" in site_text:
+        soon_bad.append("\"Full article coming soon.\" is still on the site")
+    check("content", f"{n_soon} coming-soon pages: one teaser (no third person), no outline bullets, a single Coming "
+          "soon marker at the top; no \"Full article coming soon.\"", n_soon and not soon_bad, "\n".join(soon_bad))
+
+    # ---------------- the seven rewritten journey subtitles: pop-ups, page headers, titles, OG/Twitter, RSS
+    sub_bad = []
+    feed_titles = {i.findtext("link"): i.findtext("title") for i in items}
+    for slug, (title, old, new) in NEW_SUBTITLES.items():
+        f = ROOT / "field-notes" / slug / "index.html"
+        if not f.exists():
+            sub_bad.append(f"{slug}: no page"); continue
+        t = f.read_text(encoding="utf-8")
+        p = pages[f]
+        full = f"{title} — {new}"
+        if f'<p class="fn-sub">{html.escape(new, quote=True)}</p>' not in t and f'<p class="fn-sub">{new}</p>' not in t:
+            sub_bad.append(f"{slug}: page header")
+        if p.title != f"{full} · Field Notes · Beach Monkey" or p.meta.get("og:title") != full:
+            sub_bad.append(f"{slug}: title/og:title {p.title!r} {p.meta.get('og:title')!r}")
+        if p.meta.get("og:image:alt") != f"Field Notes by Odin Anderson: {title}: {new}" \
+                or p.meta.get("twitter:image:alt") != p.meta.get("og:image:alt"):
+            sub_bad.append(f"{slug}: og/twitter image alt")
+        pop = re.search(rf'<li data-entry="{slug}"[^>]*>.*?<div [^>]*class="tl-pop"[^>]*><div><h4>([^<]+)</h4>', fn_html, re.S)
+        if not pop or html.unescape(pop.group(1)) != new:
+            sub_bad.append(f"{slug}: pop-up heading {pop.group(1) if pop else None!r}")
+        ft = feed_titles.get(f"{SITE}/field-notes/{slug}/", "")
+        if not ft.startswith(f"{title}: {new}"):
+            sub_bad.append(f"{slug}: RSS title {ft!r}")
+        if old in site_text or html.escape(old, quote=True) in site_text:
+            sub_bad.append(f"{slug}: old subtitle {old!r} still on the site")
+        if not (ROOT / "assets" / "og" / f"{slug}.jpg").exists():
+            sub_bad.append(f"{slug}: share image missing")
+    check("content", f"{len(NEW_SUBTITLES)} rewritten journey subtitles in pop-ups, page headers, titles, OG/Twitter "
+          "and RSS; the old subtitles are gone", not sub_bad, "\n".join(sub_bad))
+
+    # ---------------- the two Durable Resilience health articles are gone (pages, links, images, feed, sitemap)
+    gone_bad = []
+    for rel in REMOVED_PATHS:
+        if (ROOT / rel).exists():
+            gone_bad.append(f"{rel} still exists")
+    every = [f for f in ROOT.rglob("*") if f.is_file() and ".git" not in f.parts and "tools" not in f.parts
+             and f.suffix in (".html", ".xml", ".txt", ".css", ".js", ".json")]
+    src_files = [ROOT / "tools" / "field-notes-source.html", ROOT / "tools" / "build_site.py"]
+    for f in every + src_files:
+        t = f.read_text(encoding="utf-8")
+        for pat in REMOVED_PATTERNS:
+            if pat.lower() in t.lower():
+                gone_bad.append(f"{f.relative_to(ROOT).as_posix()}: mentions {pat!r}")
+    gone_refs = [f"{url_for(f)}: {r}" for f, p in pages.items() for _, r in p.refs
+                 if any(s in r for s in ("strong-period", "progress-not-peaks", "strong.jpg"))]
+    gone_bad += gone_refs
+    if any(any(s in l for s in ("strong-period", "progress-not-peaks")) for l in links + locs):
+        gone_bad.append("feed.xml or sitemap.xml lists a removed note")
+    check("removed", "Strong, Period and Progress, Not Peaks are gone: no pages, share images, photo, slider entries, "
+          "links, feed or sitemap items (My AI Coaching Team stays)",
+          not gone_bad and "ai-coaching-team" in order, "\n".join(gone_bad))
     check("articles", "every Explore link is /explore/",
           all(r in ("/explore/",) for p in pages.values() for _, r in p.refs if "explore" in r.lower() and "snapshot" not in r))
 
@@ -407,7 +617,8 @@ def main():
         if not ol:
             markup_bad.append(f"{u}: no ol.timeline#fn-slider"); continue
         lis = li_re.findall(ol.group(1))
-        if [x[0] for x in lis] != order or len(re.findall(r"<li\b", ol.group(1))) != len(order):
+        # every entry, plus the undated group's heading
+        if [x[0] for x in lis] != order or len(re.findall(r"<li\b", ol.group(1))) != len(order) + 1:
             markup_bad.append(f"{u}: {len(lis)} career-pattern items, expected {len(order)} in slider order")
         active = [x[0] for x in lis if x[1]]
         cur = [(x[0], x[2]) for x in lis if x[2]]
@@ -518,7 +729,7 @@ def main():
             probs.append(f"no description although the note has a summary {lead!r}")
         if probs:
             pop_bad.append(f"{slug}: " + "; ".join(probs))
-        if slug in ("wodin", "strong-period", "deepr"):
+        if slug in ("wodin", "starship-fleet-tracker", "human-in-the-loop"):
             pop_examples.append(f"{slug}: [{h4}] {p}")
     print("preview examples:\n  " + "\n  ".join(pop_examples))
     check("slider", "preview cards show the subtitle and a short description from the note (no title repeat, no "
@@ -673,8 +884,15 @@ def browser_checks(urls):
             resp = page.goto(base + "/no/such/page/", wait_until="networkidle")
             nf = resp.status == 404 and "out of orbit" in page.content() and page.evaluate(
                 "getComputedStyle(document.querySelector('.lost h1')).fontFamily").lstrip('"').startswith("Orbitron")
+            # the removed health articles' URLs are gone: the branded 404
+            gone = []
+            for s in REMOVED_SLUGS:
+                r = page.goto(base + f"/field-notes/{s}/", wait_until="networkidle")
+                if r.status != 404 or "out of orbit" not in page.content():
+                    gone.append(f"/field-notes/{s}/: HTTP {r.status}")
             page.close()
             ctx.close()
+            check("browser", f"{width}px: the removed notes' URLs return the 404 page", not gone, "\n".join(gone))
             check("browser", f"{width}px: console errors ({len(urls)} pages)", not errs, "\n".join(errs))
             check("browser", f"{width}px: failed requests", not fails, "\n".join(fails))
             check("browser", f"{width}px: horizontal overflow", not over, "\n".join(over))
@@ -761,7 +979,7 @@ FN_SWAP_JS = """() => {
 # slider entries (not the current one) fully inside both the slider box and the viewport: [slug, x, y]
 FN_VISIBLE_JS = """() => {
   const rail = document.querySelector('.fn-rail'), rr = rail.getBoundingClientRect(), vh = innerHeight;
-  return [...document.querySelectorAll('#fn-slider > li:not(.now)')].map(li => {
+  return [...document.querySelectorAll('#fn-slider > li[data-entry]:not(.now)')].map(li => {
     const b = li.querySelector('.tl-btn').getBoundingClientRect();
     return [li.dataset.entry, b, Math.round(b.left + 40), Math.round(b.top + Math.min(b.height / 2, 18))];
   }).filter(([s, b]) => b.top >= Math.max(rr.top, 0) + 2 && b.bottom <= Math.min(rr.bottom, vh) - 2)
@@ -846,7 +1064,7 @@ def demo_checks(br, base):
         compare("Older link", "/demo/field-notes/deepr/index.html", "deepr")
         page.go_back(); compare("Back", "/demo/field-notes/ruin/index.html", "ruin")
         page.go_back(); compare("Back", "/demo/field-notes/wodin/index.html", "wodin")
-        page.go_back(); compare("Back to the index", idx, "progress-not-peaks")
+        page.go_back(); compare("Back to the index", idx, "starship-fleet-tracker")
         page.go_forward(); compare("Forward", "/demo/field-notes/wodin/index.html", "wodin")
         hero = page.evaluate("document.querySelector('.hero-img').currentSrc")
         if not hero.endswith("/demo/assets/hero-1920.webp") and not hero.endswith("/demo/assets/hero-mobile.webp"):
@@ -904,7 +1122,7 @@ def demo_asset_checks(p, br, base):
         wait("/demo/field-notes/deepr/index.html", "deepr")
         page.go_back(); wait("/demo/field-notes/ruin/index.html", "ruin")
         page.go_back(); wait("/demo/field-notes/wodin/index.html", "wodin")
-        page.go_back(); wait(idx, "progress-not-peaks")
+        page.go_back(); wait(idx, "starship-fleet-tracker")
         page.go_forward(); wait("/demo/field-notes/wodin/index.html", "wodin")
         page.go_forward(); wait("/demo/field-notes/ruin/index.html", "ruin")
         resolved = page.evaluate("window.__fnResolved")
@@ -1173,6 +1391,138 @@ def fn_phone_checks(br, base, page, ctx, width, lo, hi, note_ok, wait_note):
           s["inline"] and s["expandedBtns"] == ["deepr"] and focus_in, f"{s['inline']} {s['expandedBtns']} focus {focus_in}")
 
 
+# the undated group's heading: what it is and where it sits, next to the entries' own labels
+FN_GROUP_JS = """() => {
+  const tl = document.getElementById('fn-slider'), g = tl.querySelector(':scope > li.fn-group');
+  if (!g) return null;
+  const h = g.querySelector('h3'), hs = getComputedStyle(h), b = tl.querySelector(':scope > li[data-entry] b');
+  const r = g.getBoundingClientRect(), prev = g.previousElementSibling, next = g.nextElementSibling;
+  return {text: h.textContent.trim(), tag: h.tagName, visible: hs.display !== 'none' && hs.visibility === 'visible' && r.height > 0,
+          dot: getComputedStyle(g, '::before').content, entry: g.hasAttribute('data-entry'),
+          focusable: !!g.querySelector('a,button,[tabindex]') || g.tabIndex >= 0, cursor: getComputedStyle(g).cursor,
+          font: hs.fontFamily, labelFont: getComputedStyle(b).fontFamily, labelTransform: getComputedStyle(b).textTransform,
+          transform: hs.textTransform, rule: getComputedStyle(g).borderTopStyle,
+          prev: prev && prev.dataset.entry, next: next && next.dataset.entry,
+          below: !!prev && r.top >= prev.getBoundingClientRect().bottom - 1 && !!next && next.getBoundingClientRect().top >= r.bottom - 1};
+}"""
+
+
+def fn_group_checks(br, base, width, page, ctx, settle, wait_note, note_ok, at_top):
+    """The undated group ("More stories coming soon"), below the dated timeline: a heading that is not an entry
+    (no dot, no link, not focusable, styled apart from the entries' labels); its notes open in place by click/tap and
+    keyboard, its Previous/Next links stay within it, Back/Forward and deep links work, and without JS its links are
+    plain links."""
+    touch = width <= 600
+    g = f"{width}px:"
+    fn_html = (ROOT / "field-notes" / "index.html").read_text(encoding="utf-8")
+    before, after = fn_html.split(GROUP_LI, 1)
+    dated = re.findall(r'<li data-entry="([a-z0-9-]+)"', before)
+    undated = re.findall(r'<li data-entry="([a-z0-9-]+)"', after)
+    first, second = undated[0], undated[1]
+    bad = []
+    page.goto(base + "/field-notes/", wait_until="networkidle")
+    settle()
+    info = page.evaluate(FN_GROUP_JS)
+    if not info:
+        check("fn-browser", f"{g} the undated group's heading is on the page", False)
+        return
+    if not (info["text"] == GROUP_LABEL and info["tag"] == "H3" and info["visible"] and info["dot"] in ("none", "normal")
+            and not info["entry"] and not info["focusable"] and info["cursor"] != "pointer"
+            and info["font"] != info["labelFont"] and info["transform"] == "none" and info["rule"] == "dashed"
+            and info["prev"] == dated[-1] and info["next"] == first and info["below"]):
+        bad.append(f"heading: {info}")
+    # clicking or tapping the heading does nothing
+    hl0 = page.evaluate("history.length")
+    hd = page.locator("#fn-slider > li.fn-group h3")
+    hd.scroll_into_view_if_needed()
+    hd.tap() if touch else hd.click()
+    page.wait_for_timeout(300)
+    if page.evaluate("[location.pathname, history.length]") != ["/field-notes/", hl0]:
+        bad.append("clicking the heading navigated")
+    # keyboard: Tab goes from the last dated entry straight to the first undated one; Enter opens it in place
+    page.evaluate("window.__fnMarker = 1")
+    page.locator(f'#fn-slider > li[data-entry="{dated[-1]}"] > a.tl-btn').focus()
+    page.keyboard.press("Tab")
+    nxt_focus = page.evaluate("(() => { const li = document.activeElement.closest('#fn-slider > li');"
+                              " return li ? li.dataset.entry || 'heading' : document.activeElement.tagName })()")
+    if nxt_focus != first:
+        bad.append(f"Tab from {dated[-1]} went to {nxt_focus}, expected {first}")
+    page.keyboard.press("Enter")
+    wait_note(first, f"/field-notes/{first}/")
+    probs, s = note_ok(first, f"/field-notes/{first}/")
+    if probs:
+        bad.append(f"Enter on {first}: {probs}")
+    pn = page.evaluate("[...document.querySelectorAll('#fn-main .fn-pn a')].map(a => [a.className, a.textContent])")
+    if [c for c, _ in pn] != ["pn-next"]:
+        bad.append(f"{first}: links {pn}, expected only Next")
+    # Next stays within the group; Back and Forward swap in place
+    page.locator("#fn-main .fn-pn a.pn-next").click()
+    wait_note(second, f"/field-notes/{second}/")
+    probs, s = note_ok(second, f"/field-notes/{second}/")
+    if probs:
+        bad.append(f"Next to {second}: {probs}")
+    pn = page.evaluate("[...document.querySelectorAll('#fn-main .fn-pn a')].map(a => a.className)")
+    if pn != ["pn-prev", "pn-next"]:
+        bad.append(f"{second}: links {pn}, expected Previous and Next")
+    page.go_back()
+    wait_note(first, f"/field-notes/{first}/")
+    probs, s = note_ok(first, f"/field-notes/{first}/")
+    if probs:
+        bad.append(f"Back to {first}: {probs}")
+    page.go_back()
+    wait_note(dated[0], "/field-notes/")
+    page.go_forward()
+    wait_note(first, f"/field-notes/{first}/")
+    probs, s = note_ok(first, f"/field-notes/{first}/")
+    if probs:
+        bad.append(f"Forward to {first}: {probs}")
+    # click/tap on an undated entry from a dated note
+    page.goto(base + "/field-notes/wodin/", wait_until="networkidle")
+    settle()
+    page.evaluate("window.__fnMarker = 1")
+    last = undated[-1]
+    btn = page.locator(f'#fn-slider > li[data-entry="{last}"] > a.tl-btn')
+    btn.scroll_into_view_if_needed()
+    btn.tap() if touch else btn.click()
+    wait_note(last, f"/field-notes/{last}/")
+    probs, s = note_ok(last, f"/field-notes/{last}/")
+    if probs:
+        bad.append(f"{'tap' if touch else 'click'} on {last}: {probs}")
+    pn = page.evaluate("[...document.querySelectorAll('#fn-main .fn-pn a')].map(a => a.className)")
+    if pn != ["pn-prev"]:
+        bad.append(f"{last}: links {pn}, expected only Previous")
+    # deep link to an undated note
+    page.goto(base + f"/field-notes/{second}/", wait_until="networkidle")
+    page.evaluate("document.fonts.ready.then(() => true)")
+    page.wait_for_timeout(400)
+    page.evaluate("window.__fnMarker = 1")
+    probs, s = note_ok(second, f"/field-notes/{second}/")
+    if probs:
+        bad.append(f"deep link to {second}: {probs}")
+    # the last dated note has no Older link into the group
+    page.goto(base + f"/field-notes/{dated[-1]}/", wait_until="networkidle")
+    pn = page.evaluate("[...document.querySelectorAll('#fn-main .fn-pn a')].map(a => a.className)")
+    if pn != ["pn-newer"]:
+        bad.append(f"{dated[-1]}: links {pn}, expected only Newer")
+    check("fn-browser", f"{g} \"{GROUP_LABEL}\" is a heading below the dated timeline (no dot, not a link, not focusable, "
+          f"styled apart from the entries); its notes open in place by keyboard and {'tap' if touch else 'click'}, "
+          f"Previous/Next stay in the group, Back/Forward and deep links work, {at_top}", not bad, "\n".join(bad))
+    # without JavaScript: the undated entries and their Next links are plain links
+    nctx = br.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False, has_touch=touch,
+                          is_mobile=touch)
+    np_ = nctx.new_page()
+    np_.goto(base + "/field-notes/", wait_until="networkidle")
+    np_.locator(f'#fn-slider > li[data-entry="{first}"] > a.tl-btn').click()
+    np_.wait_for_url(f"**/field-notes/{first}/", wait_until="networkidle")
+    art = np_.locator("#fn-main .fn-read").get_attribute("data-entry")
+    np_.locator("#fn-main .fn-pn a.pn-next").click()
+    np_.wait_for_url(f"**/field-notes/{second}/", wait_until="networkidle")
+    art2 = np_.locator("#fn-main .fn-read").get_attribute("data-entry")
+    nctx.close()
+    check("fn-browser", f"{g} without JavaScript the undated entries and their Next links are real links",
+          art == first and art2 == second, f"{art} {art2}")
+
+
 def fn_browser_checks(br, base, width):
     """Field Notes slider behaviour: selection navigates, redirects, previews, no page jump."""
     touch = width <= 600
@@ -1254,6 +1604,12 @@ def fn_browser_checks(br, base, width):
             page.evaluate("window.scrollBy(0, -260)")
             page.wait_for_timeout(200)
             cand = [c for c in page.evaluate(FN_VISIBLE_JS) if c[0] not in picked]
+        if not cand and touch:
+            # (the open note is long and first in the list: the entries below its article)
+            page.evaluate("(() => { const n = document.querySelector('#fn-slider > li.now ~ li[data-entry]');"
+                          " if (n) window.scrollTo(0, n.getBoundingClientRect().top + scrollY - 200) })()")
+            page.wait_for_timeout(200)
+            cand = [c for c in page.evaluate(FN_VISIBLE_JS) if c[0] not in picked]
         if not cand:
             sel_bad.append("no visible slider entry to select"); break
         slug, x, y = cand[0]
@@ -1295,8 +1651,9 @@ def fn_browser_checks(br, base, width):
           dup == [hl3, f"/field-notes/{cur}/", True] and not tog, f"{dup} (history was {hl3}) {tog}")
 
     # the article's Older link: swapped in place too; the slider box moves only if the new note is outside it
-    order = page.evaluate("[...document.querySelectorAll('#fn-slider > li')].map(li => li.dataset.entry)")
-    nxt = order[order.index(cur) + 1] if cur in order and order.index(cur) + 1 < len(order) else None
+    order = page.evaluate("[...document.querySelectorAll('#fn-slider > li[data-entry]')].map(li => li.dataset.entry)")
+    nxt = page.evaluate("(() => { const a = document.querySelector('#fn-main .fn-pn a.pn-older');"
+                        " return a ? new URL(a.href).pathname.split('/').filter(Boolean).pop() : null })()")
     pn_bad = []
     if nxt:
         was_inside = page.evaluate(FN_IN_RAIL_JS, nxt)
@@ -1405,7 +1762,7 @@ def fn_browser_checks(br, base, width):
         check("fn-browser", f"{g} keyboard focus preview does not move the slider items", before == after,
               f"{before}\n{after}")
         # hover opens the card to the right of the entry; leaving returns to the current note
-        page.goto(base + "/field-notes/strong-period/", wait_until="networkidle")
+        page.goto(base + "/field-notes/wodin/", wait_until="networkidle")
         settle()
         before = page.evaluate(FN_ITEMS_JS)
         hov = page.locator('#fn-slider > li[data-entry="starship-fleet-tracker"] > a.tl-btn')
@@ -1417,7 +1774,7 @@ def fn_browser_checks(br, base, width):
         back = state()
         gone = not page.evaluate(FN_ANY_POP_VISIBLE_JS)
         check("fn-browser", f"{g} hover floats the preview card right of the entry, over the article, inside the viewport; "
-              "mouseleave closes it", pop_ok(pop) and back["active"] == "strong-period" and back["open"] is None and gone,
+              "mouseleave closes it", pop_ok(pop) and back["active"] == "wodin" and back["open"] is None and gone,
               f"{pop}\n{back}\ngone {gone}")
         check("fn-browser", f"{g} hover preview does not move the slider items", before == mid, f"{before}\n{mid}")
         # entries near the top and the bottom of the slider: the card is clamped inside the viewport
@@ -1426,7 +1783,7 @@ def fn_browser_checks(br, base, width):
             page.set_viewport_size({"width": width, "height": vh})
             page.goto(base + "/field-notes/", wait_until="networkidle")
             settle()
-            for slug in ("progress-not-peaks", "dramatic-pause"):
+            for slug in (order[0], order[-1]):
                 page.locator(f'#fn-slider > li[data-entry="{slug}"] > a.tl-btn').focus()
                 page.wait_for_timeout(400)
                 p = page.evaluate(FN_POP_JS, slug)
@@ -1464,14 +1821,14 @@ def fn_browser_checks(br, base, width):
     page.wait_for_timeout(300)
     r3 = state()
     ok = (r1["path"] == "/field-notes/wodin/" and r1["active"] == "wodin" and r2 == "/about/"
-          and r3["path"] == "/field-notes/" and r3["article"] == "progress-not-peaks")
+          and r3["path"] == "/field-notes/" and r3["article"] == "starship-fleet-tracker")
     check("fn-browser", f"{g} /field-notes/#wodin is replaced by /field-notes/wodin/ (Back skips it); unknown hash stays",
           ok, f"{r1}\n{r2}\n{r3}")
 
     # direct loads: /field-notes/ stays at the top; note pages (and the old #slug redirect) land with the Field Notes
     # header at the top; another in-page anchor in the URL is respected; the current entry is visible in the slider
     bad = []
-    for u, want in (("/field-notes/", "progress-not-peaks"), ("/field-notes/wodin/", "wodin"),
+    for u, want in (("/field-notes/", "starship-fleet-tracker"), ("/field-notes/wodin/", "wodin"),
                     ("/field-notes/dramatic-pause/", "dramatic-pause"), ("/field-notes/#ruin", "ruin"),
                     ("/field-notes/wodin/#contact", "wodin")):
         p2 = ctx.new_page()
@@ -1525,6 +1882,8 @@ def fn_browser_checks(br, base, width):
     nctx.close()
     check("fn-browser", f"{g} without JavaScript the slider and Older links are real links to the note pages",
           nojs_art == "deepr" and nojs_next.endswith("/field-notes/first-flock/"), f"{nojs_art} {nojs_next}")
+
+    fn_group_checks(br, base, width, page, ctx, settle, wait_note, note_ok, at_top)
 
     page.goto(base + "/field-notes/", wait_until="networkidle")
     check("fn-browser", f"{g} slider is a vertical timeline with the line and dots", page.evaluate(FN_VERTICAL_JS))

@@ -2,7 +2,7 @@
 
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Field Notes — What the builds taught me · Odin Anderson · Beach Monkey</title>
-<meta name="description" content="A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.">
+<meta name="description" content="A timeline of what I've built, what it taught me, and how those lessons apply to a small business.">
 <meta name="theme-color" content="#03030D">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Beach Monkey">
 <meta property="og:url" content="https://beachmonkey.ai/field-notes/">
 <meta property="og:title" content="Field Notes — What the builds taught me">
-<meta property="og:description" content="A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.">
+<meta property="og:description" content="A timeline of what I've built, what it taught me, and how those lessons apply to a small business.">
 <meta property="og:image" content="https://beachmonkey.ai/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -419,6 +419,11 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 }
 @media (max-width:900px){.fn-slider.timeline .tl-pop{display:none}}
 @media (prefers-reduced-motion:reduce){.fn-slider.timeline .tl-pop{transition:none!important}}
+/* the undated group's heading ("More stories coming soon"), below the dated timeline: a heading, not an entry.
+   No dot on the line, no box, no pointer; a dashed rule and the heading font set it apart from the entries' labels */
+.fn-slider.timeline>li.fn-group{margin:.6rem 0 .5rem;padding:1rem 0 .2rem 1.2rem;border-top:1px dashed rgba(240,168,31,.45);cursor:default}
+.fn-slider.timeline>li.fn-group::before{content:none;display:none}
+.fn-group-label{margin:0;font-family:var(--f-head);font-weight:700;font-size:.9rem;line-height:1.35;letter-spacing:.06em;color:var(--amber)}
 /* sleek themed scrollbar for the slider box: thin teal thumb, like the eyebrows, running along a thin purple
    line centred in the track, the violet of the timeline dots (--violet-h, 2px like their rings) */
 .fn-rail::-webkit-scrollbar{width:6px;height:6px}
@@ -457,10 +462,10 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 .fn-pn a:hover{border-color:var(--teal)}
 .fn-pn span{display:block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.3rem}
 .fn-pn b{display:block;font-family:var(--f-head);font-size:.92rem;line-height:1.35}
-.fn-pn .pn-older{grid-column:2;text-align:right}
+.fn-pn .pn-older,.fn-pn .pn-next{grid-column:2;text-align:right}
 @media(max-width:600px){
  .fn-pn{grid-template-columns:minmax(0,1fr)}
- .fn-pn .pn-older{grid-column:auto}
+ .fn-pn .pn-older,.fn-pn .pn-next{grid-column:auto}
 }
 @media (max-width:900px){
   .fn-md{grid-template-columns:minmax(0,1fr);gap:1.6rem}
@@ -545,18 +550,7 @@ footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
 <p class="offer-line">Practical AI for small businesses.</p>
 </div>
 </section>
-<section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head" id="fn-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes timeline" class="timeline fn-slider" id="fn-slider"><li data-entry="progress-not-peaks"><button aria-controls="article-progress-not-peaks" class="tl-btn" data-entry="progress-not-peaks" type="button"><span class="fn-rail-title">Progress, Not Peaks</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="strong-period"><button aria-controls="article-strong-period" class="tl-btn" data-entry="strong-period" type="button"><b>December 18, 2026</b><span class="fn-rail-title">Strong, Period</span></button></li><li data-entry="starship-fleet-tracker"><button aria-controls="article-starship-fleet-tracker" class="tl-btn" data-entry="starship-fleet-tracker" type="button"><b>December 5, 2026</b><span class="fn-rail-title">Starship Fleet Tracker</span></button></li><li data-entry="wodin"><button aria-controls="article-wodin" class="tl-btn" data-entry="wodin" type="button"><b>September 14, 2026</b><span class="fn-rail-title">WODin</span></button></li><li data-entry="galactic-colonization-simulator"><button aria-controls="article-galactic-colonization-simulator" class="tl-btn" data-entry="galactic-colonization-simulator" type="button"><b>September 3, 2026</b><span class="fn-rail-title">Galactic Colonization Simulator</span></button></li><li data-entry="flock-to-your-business"><button aria-controls="article-flock-to-your-business" class="tl-btn" data-entry="flock-to-your-business" type="button"><span class="fn-rail-title">From My Flock to Your Business</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="spreading-the-bug"><button aria-controls="article-spreading-the-bug" class="tl-btn" data-entry="spreading-the-bug" type="button"><span class="fn-rail-title">Spreading the Bug</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="teaching-agents-to-talk"><button aria-controls="article-teaching-agents-to-talk" class="tl-btn" data-entry="teaching-agents-to-talk" type="button"><span class="fn-rail-title">Teaching Agents to Talk to Systems That Weren't Built for Them</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="builders-build-directors-direct"><button aria-controls="article-builders-build-directors-direct" class="tl-btn" data-entry="builders-build-directors-direct" type="button"><span class="fn-rail-title">Builders Build, Directors Direct</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="ai-coaching-team"><button aria-controls="article-ai-coaching-team" class="tl-btn" data-entry="ai-coaching-team" type="button"><span class="fn-rail-title">My AI Coaching Team</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="private-network"><button aria-controls="article-private-network" class="tl-btn" data-entry="private-network" type="button"><span class="fn-rail-title">A Private Core and a Dumb Edge</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="human-in-the-loop"><button aria-controls="article-human-in-the-loop" class="tl-btn" data-entry="human-in-the-loop" type="button"><span class="fn-rail-title">Meet Me Where I'm At</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="grok-bot-switch"><button aria-controls="article-grok-bot-switch" class="tl-btn" data-entry="grok-bot-switch" type="button"><b>Late June – July 2026</b><span class="fn-rail-title">Firing Myself as Sysadmin</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="personal-context-repo"><button aria-controls="article-personal-context-repo" class="tl-btn" data-entry="personal-context-repo" type="button"><span class="fn-rail-title">The Day My Agents' Memory Became Mine</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="vrp-offer-modeler"><button aria-controls="article-vrp-offer-modeler" class="tl-btn" data-entry="vrp-offer-modeler" type="button"><b>May 5, 2026</b><span class="fn-rail-title">VRP Offer Modeler</span></button></li><li data-entry="spacecraft-flight-simulator"><button aria-controls="article-spacecraft-flight-simulator" class="tl-btn" data-entry="spacecraft-flight-simulator" type="button"><b>April 17, 2026</b><span class="fn-rail-title">Spacecraft Flight Simulator</span></button></li><li data-entry="ruin"><button aria-controls="article-ruin" class="tl-btn" data-entry="ruin" type="button"><b>February 1, 2026</b><span class="fn-rail-title">Ruin</span></button></li><li data-entry="deepr"><button aria-controls="article-deepr" class="tl-btn" data-entry="deepr" type="button"><b>January 6, 2026</b><span class="fn-rail-title">DeepR</span></button></li><li data-entry="first-flock"><button aria-controls="article-first-flock" class="tl-btn" data-entry="first-flock" type="button"><b>January 2026</b><span class="fn-rail-title">My First Flock</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="kitchen-dashboard"><button aria-controls="article-kitchen-dashboard" class="tl-btn" data-entry="kitchen-dashboard" type="button"><b>January 2026</b><span class="fn-rail-title">Kitchen dashboard</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="deepseek-moment"><button aria-controls="article-deepseek-moment" class="tl-btn" data-entry="deepseek-moment" type="button"><b>January 2025</b><span class="fn-rail-title">The Reasoning Spark</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="dramatic-pause"><button aria-controls="article-dramatic-pause" class="tl-btn" data-entry="dramatic-pause" type="button"><b>Late 2024 – December 2024</b><span class="fn-rail-title">What My 12-Year-Old Self Knew</span><span class="fn-soon">Coming soon</span></button></li></ol></nav><div class="fn-main" id="fn-main"><article class="fn-read" data-entry="progress-not-peaks" hidden="" id="article-progress-not-peaks">
-<p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/progress-not-peaks/">Permalink</a></p>
-<h2 class="fn-title">Progress, Not Peaks</h2>
-<p class="fn-soon-note">Full article coming soon.</p>
-</article><article class="fn-read" data-entry="strong-period" hidden="" id="article-strong-period">
-<p class="fn-meta"><span class="fn-when">December 18, 2026</span><span class="tag tag-article">Published article</span><a class="fn-perma" href="/field-notes/strong-period/">Permalink</a></p>
-<h2 class="fn-title">Strong, Period</h2>
-<p class="fn-sub">Starting Strength Training for Men Over 50</p>
-<figure class="fn-preview"><img alt="Odin Anderson surfing a clean ocean wave in a blue rash guard" src="/assets/strong.jpg"/></figure>
-<p class="fn-lead">Odin Anderson on starting strength training after 50: set a functional goal, find a crew, get good coaching, and make recovery part of the plan.</p>
-<p class="fn-links"><a href="https://durableresilience.com/strong-period-starting-strength-training-for-men-over-50/">Read on Durable Resilience →</a></p>
-</article><article class="fn-read" data-entry="starship-fleet-tracker" hidden="" id="article-starship-fleet-tracker">
+<section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head" id="fn-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of what I've built, what it taught me, and how those lessons apply to a small business.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes timeline" class="timeline fn-slider" id="fn-slider"><li data-entry="starship-fleet-tracker"><button aria-controls="article-starship-fleet-tracker" class="tl-btn" data-entry="starship-fleet-tracker" type="button"><b>December 5, 2026</b><span class="fn-rail-title">Starship Fleet Tracker</span></button></li><li data-entry="wodin"><button aria-controls="article-wodin" class="tl-btn" data-entry="wodin" type="button"><b>September 14, 2026</b><span class="fn-rail-title">WODin</span></button></li><li data-entry="galactic-colonization-simulator"><button aria-controls="article-galactic-colonization-simulator" class="tl-btn" data-entry="galactic-colonization-simulator" type="button"><b>September 3, 2026</b><span class="fn-rail-title">Galactic Colonization Simulator</span></button></li><li data-entry="flock-to-your-business"><button aria-controls="article-flock-to-your-business" class="tl-btn" data-entry="flock-to-your-business" type="button"><span class="fn-rail-title">From My Flock to Your Business</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="spreading-the-bug"><button aria-controls="article-spreading-the-bug" class="tl-btn" data-entry="spreading-the-bug" type="button"><span class="fn-rail-title">Spreading the Bug</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="teaching-agents-to-talk"><button aria-controls="article-teaching-agents-to-talk" class="tl-btn" data-entry="teaching-agents-to-talk" type="button"><span class="fn-rail-title">Teaching Agents to Talk to Systems That Weren't Built for Them</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="builders-build-directors-direct"><button aria-controls="article-builders-build-directors-direct" class="tl-btn" data-entry="builders-build-directors-direct" type="button"><span class="fn-rail-title">Builders Build, Directors Direct</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="ai-coaching-team"><button aria-controls="article-ai-coaching-team" class="tl-btn" data-entry="ai-coaching-team" type="button"><span class="fn-rail-title">My AI Coaching Team</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="private-network"><button aria-controls="article-private-network" class="tl-btn" data-entry="private-network" type="button"><span class="fn-rail-title">A Private Core and a Dumb Edge</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="human-in-the-loop"><button aria-controls="article-human-in-the-loop" class="tl-btn" data-entry="human-in-the-loop" type="button"><span class="fn-rail-title">Meet Me Where I'm At</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="grok-bot-switch"><button aria-controls="article-grok-bot-switch" class="tl-btn" data-entry="grok-bot-switch" type="button"><b>Late June – July 2026</b><span class="fn-rail-title">Firing Myself as Sysadmin</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="personal-context-repo"><button aria-controls="article-personal-context-repo" class="tl-btn" data-entry="personal-context-repo" type="button"><span class="fn-rail-title">The Day My Agents' Memory Became Mine</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="vrp-offer-modeler"><button aria-controls="article-vrp-offer-modeler" class="tl-btn" data-entry="vrp-offer-modeler" type="button"><b>May 5, 2026</b><span class="fn-rail-title">VRP Offer Modeler</span></button></li><li data-entry="spacecraft-flight-simulator"><button aria-controls="article-spacecraft-flight-simulator" class="tl-btn" data-entry="spacecraft-flight-simulator" type="button"><b>April 17, 2026</b><span class="fn-rail-title">Spacecraft Flight Simulator</span></button></li><li data-entry="ruin"><button aria-controls="article-ruin" class="tl-btn" data-entry="ruin" type="button"><b>February 1, 2026</b><span class="fn-rail-title">Ruin</span></button></li><li data-entry="deepr"><button aria-controls="article-deepr" class="tl-btn" data-entry="deepr" type="button"><b>January 6, 2026</b><span class="fn-rail-title">DeepR</span></button></li><li data-entry="first-flock"><button aria-controls="article-first-flock" class="tl-btn" data-entry="first-flock" type="button"><b>January 2026</b><span class="fn-rail-title">My First Flock</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="kitchen-dashboard"><button aria-controls="article-kitchen-dashboard" class="tl-btn" data-entry="kitchen-dashboard" type="button"><b>January 2026</b><span class="fn-rail-title">Kitchen dashboard</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="deepseek-moment"><button aria-controls="article-deepseek-moment" class="tl-btn" data-entry="deepseek-moment" type="button"><b>January 2025</b><span class="fn-rail-title">The Reasoning Spark</span><span class="fn-soon">Coming soon</span></button></li><li data-entry="dramatic-pause"><button aria-controls="article-dramatic-pause" class="tl-btn" data-entry="dramatic-pause" type="button"><b>Late 2024 – December 2024</b><span class="fn-rail-title">What My 12-Year-Old Self Knew</span><span class="fn-soon">Coming soon</span></button></li></ol></nav><div class="fn-main" id="fn-main"><article class="fn-read" data-entry="starship-fleet-tracker" hidden="" id="article-starship-fleet-tracker">
 <p class="fn-meta"><span class="fn-when">December 5, 2026</span><span class="tag tag-public">Public</span><a class="fn-perma" href="/field-notes/starship-fleet-tracker/">Permalink</a></p>
 <h2 class="fn-title"><span class="fn-ico"><span class="nico"><img alt="" src="/assets/starship-tracker.svg"/></span></span>Starship Fleet Tracker</h2>
 <p class="fn-sub">A Starship View You Can Trust</p>
@@ -613,60 +607,42 @@ Live: <a href="https://beachmonkey-ai.github.io/galactic-colonization-simulator/
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/flock-to-your-business/">Permalink</a></p>
 <h2 class="fn-title">From My Flock to Your Business</h2>
 <p class="fn-lead">How the patterns I built for myself became individual training and small-business work, especially for teams that hand tasks out to people.</p>
-<ul class="fn-points"><li>How the patterns I built for myself became individual training and small-business work, especially for teams that hand tasks out to people.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="spreading-the-bug" hidden="" id="article-spreading-the-bug">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/spreading-the-bug/">Permalink</a></p>
 <h2 class="fn-title">Spreading the Bug</h2>
 <p class="fn-lead">How I got friends excited about AI agents and onto OpenClaw, then moved them to Grok Bot, and what it changed for them.</p>
-<ul class="fn-points"><li>How I got friends excited about AI agents and onto OpenClaw, then moved them to Grok Bot, and what it changed for them.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="teaching-agents-to-talk" hidden="" id="article-teaching-agents-to-talk">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/teaching-agents-to-talk/">Permalink</a></p>
 <h2 class="fn-title">Teaching Agents to Talk to Systems That Weren't Built for Them</h2>
 <p class="fn-lead">Why I built my own MCP edge server and an agent-to-agent server, with agents querying MetaMuse for Facebook as the example.</p>
-<ul class="fn-points"><li>Why I built my own MCP edge server and an agent-to-agent server, with agents querying MetaMuse for Facebook as the example.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="builders-build-directors-direct" hidden="" id="article-builders-build-directors-direct">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/builders-build-directors-direct/">Permalink</a></p>
 <h2 class="fn-title">Builders Build, Directors Direct</h2>
 <p class="fn-lead">How my director of development agent, Forge, plans and coordinates the work but never codes, handing it to command-line coding agents on the dev box.</p>
-<ul class="fn-points"><li>How my director of development agent, Forge, plans and coordinates the work but never codes, handing it to command-line coding agents on the dev box.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="ai-coaching-team" hidden="" id="article-ai-coaching-team">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/ai-coaching-team/">Permalink</a></p>
 <h2 class="fn-title">My AI Coaching Team</h2>
 <p class="fn-lead">How a workout agent writes and reviews my daily training while a nutrition agent keeps me accountable, and both keep my dashboards current.</p>
-<ul class="fn-points"><li>How a workout agent writes and reviews my daily training while a nutrition agent keeps me accountable, and both keep my dashboards current.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="private-network" hidden="" id="article-private-network">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/private-network/">Permalink</a></p>
 <h2 class="fn-title">A Private Core and a Dumb Edge</h2>
-<p class="fn-sub">Private network architecture</p>
+<p class="fn-sub">Keeping My Agents on a Private Network</p>
 <p class="fn-lead">How everything runs on a private network, with a deliberately bare edge server that holds only published code and nothing else.</p>
-<ul class="fn-points"><li>All agents and systems run on an internal private network using Tailnet.</li><li>Odin is very selective about which systems sit outside it.</li><li>The edge server is a super stripped-down, dumb edge device: it receives deployments only, holds just the published end code, runs no agents, and contains no other content.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="human-in-the-loop" hidden="" id="article-human-in-the-loop">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/human-in-the-loop/">Permalink</a></p>
 <h2 class="fn-title">Meet Me Where I'm At</h2>
-<p class="fn-sub">Human in the loop: agents meet him where he's at</p>
+<p class="fn-sub">Bringing Agent Work Into the Tools I Already Use</p>
 <p class="fn-lead">How I keep a human in the loop by surfacing agent work in the tools I already use, and building my own when those fall short.</p>
-<ul class="fn-points"><li>Odin pioneered the human-in-the-loop modality as a key principle: agents must meet him where he's at.</li><li>He leveraged existing tools to surface work: Microsoft To Do, Outlook and Teams in the past; MyFitnessPal and Garmin data streaming for his personal and fitness journey going forward.</li><li>Where existing tools fell short or he needed more, he created his own human-in-the-loop tools: the WODin tool for training, and his personal flock backlog Kanban.</li><li>He considers these durable patterns, especially for customers who need to do assignment or dispatch work to humans.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="grok-bot-switch" hidden="" id="article-grok-bot-switch">
 <p class="fn-meta"><span class="fn-when">Late June – July 2026</span><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/grok-bot-switch/">Permalink</a></p>
 <h2 class="fn-title">Firing Myself as Sysadmin</h2>
-<p class="fn-sub">The switch to Grok Bot</p>
+<p class="fn-sub">Moving My Agents to Grok Bot</p>
 <p class="fn-lead">How the switch to Grok Bot in late June and July 2026 kept the same flock while handing back the 80% of my time that had gone to keeping it running.</p>
-<ul class="fn-points"><li>Late June to July 2026, when Grok Bot was first announced.</li><li>Grok Bot came out. He explored it in parallel with context protocol access and was blown away.</li><li>Before that, he spent about 80% of his time on sysadmin: OpenClaw updates breaking permissions, a nightmare. He even installed Claude CLI on the VPS so another agent could manage the box.</li><li>Grok Bot meant the same functional flock without the sysadmin. No turning back.</li><li>Quick migration using the personal context portfolio. "Bob's your uncle," done.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="personal-context-repo" hidden="" id="article-personal-context-repo">
 <p class="fn-meta"><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/personal-context-repo/">Permalink</a></p>
 <h2 class="fn-title">The Day My Agents' Memory Became Mine</h2>
-<p class="fn-sub">The sentinel event: personal context repo</p>
+<p class="fn-sub">Putting What My Agents Knew in One Place</p>
 <p class="fn-lead">How moving servers pushed me to pull everything my agents knew about me into one personal context I own, and why that changed everything that came after.</p>
-<ul class="fn-points"><li>While migrating from one VPS to another, consolidated everything his agents knew about him into a personal context repo for consistency.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="vrp-offer-modeler" hidden="" id="article-vrp-offer-modeler">
 <p class="fn-meta"><span class="fn-when">May 5, 2026</span><span class="tag tag-public">Public</span><a class="fn-perma" href="/field-notes/vrp-offer-modeler/">Permalink</a></p>
 <h2 class="fn-title"><span class="fn-ico"><span class="nico"><span class="emoji">💰</span></span></span>VRP Offer Modeler</h2>
@@ -746,24 +722,18 @@ Live: <a href="https://beachmonkey.ai/deepr/">https://beachmonkey.ai/deepr/</a><
 </article><article class="fn-read" data-entry="first-flock" hidden="" id="article-first-flock">
 <p class="fn-meta"><span class="fn-when">January 2026</span><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/first-flock/">Permalink</a></p>
 <h2 class="fn-title">My First Flock</h2>
-<p class="fn-sub">Back from treatment: the first flock</p>
+<p class="fn-sub">Starting a Flock of AI Agents</p>
 <p class="fn-lead">How ClawdBot (now OpenClaw) arrived in January 2026 and I built a flock of agents that's still running, with their own server and their own email and calendar accounts before that was common.</p>
-<ul class="fn-points"><li>Came back from treatment and refocused on AI.</li><li>ClawdBot hit in January 2026 (that's when Odin started using it; it was later renamed OpenClaw). Jumped in immediately and built his initial flock of agents, which endures today.</li><li>Went through transitions as the tech changed, and learned hosting.</li><li>Two early, ahead-of-their-time moves:<ul><li><strong>Agents on their own VPS</strong> instead of a dedicated local machine or Mac, which was the norm.</li><li><strong>Agents with their own M365 accounts</strong> for email and calendar, with controlled interactions.</li></ul></li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
-</article><article class="fn-read" data-entry="kitchen-dashboard" hidden="" id="article-kitchen-dashboard"><p class="fn-meta"><span class="fn-when">January 2026</span><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/kitchen-dashboard/">Permalink</a></p><h2 class="fn-title">Kitchen dashboard</h2><p class="fn-lead">An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</p><p class="fn-soon-note">Full article coming soon.</p></article><article class="fn-read" data-entry="deepseek-moment" hidden="" id="article-deepseek-moment">
+</article><article class="fn-read" data-entry="kitchen-dashboard" hidden="" id="article-kitchen-dashboard"><p class="fn-meta"><span class="fn-when">January 2026</span><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/kitchen-dashboard/">Permalink</a></p><h2 class="fn-title">Kitchen dashboard</h2><p class="fn-lead">An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</p></article><article class="fn-read" data-entry="deepseek-moment" hidden="" id="article-deepseek-moment">
 <p class="fn-meta"><span class="fn-when">January 2025</span><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/deepseek-moment/">Permalink</a></p>
 <h2 class="fn-title">The Reasoning Spark</h2>
-<p class="fn-sub">The DeepSeek moment</p>
+<p class="fn-sub">The Reasoning Model That Got Me Building Again</p>
 <p class="fn-lead">How DeepSeek R1's arrival in January 2025 turned me from an AI watcher back into a hands-on builder with a working chatbot.</p>
-<ul class="fn-points"><li>DeepSeek released its R1 reasoning model on January 20, 2025; the fanfare peaked January 26–27, 2025, when its app hit No. 1 on the U.S. App Store and Nvidia fell about 17%.</li><li>Got excited and decided to explore hands-on coding and build his own AI.</li><li>Built a chatbot because of the new reasoning capability. Fantastic result.</li><li>Went down the rabbit hole with GitHub Copilot, Python, and dev work.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article><article class="fn-read" data-entry="dramatic-pause" hidden="" id="article-dramatic-pause">
 <p class="fn-meta"><span class="fn-when">Late 2024 – December 2024</span><span class="tag tag-soon">Coming soon</span><a class="fn-perma" href="/field-notes/dramatic-pause/">Permalink</a></p>
 <h2 class="fn-title">What My 12-Year-Old Self Knew</h2>
-<p class="fn-sub">The dramatic pause</p>
+<p class="fn-sub">Back to Science, Math and Technology</p>
 <p class="fn-lead">How cancer treatment in late 2024, and the recovery that followed in 2025, sent me back to science, math and technology, and off social media.</p>
-<ul class="fn-points"><li>Cancer treatment, late 2024 through December 2024. Recovery began in 2025.</li><li>Quit social media.</li><li>Spent that time doing what his 12-year-old self loved: science, math, technology.</li></ul>
-<p class="fn-soon-note">Full article coming soon.</p>
 </article></div></div></div></section>
 </main>
 <footer class="site-footer">
@@ -779,7 +749,9 @@ Live: <a href="https://beachmonkey.ai/deepr/">https://beachmonkey.ai/deepr/</a><
   // Leaving the slider returns the highlight to the current note.
   (function(){
     var tl=document.getElementById('fn-slider'); if(!tl) return;
-    var items=[].slice.call(tl.children), home=tl.querySelector('li.now'), rail=tl.parentElement;
+    // the entries (the undated group's heading is a list item too, but not an entry)
+    var items=[].slice.call(tl.children).filter(function(x){return x.hasAttribute('data-entry')});
+    var home=tl.querySelector('li.now'), rail=tl.parentElement;
     // the preview card floats beside the entry only in the two-column layout; on phone/tablet there is no card
     var wide=window.matchMedia('(min-width:901px)');
     // place the open entry's card to the right of its button, clamped inside the viewport (position:fixed)

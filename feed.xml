@@ -4,22 +4,9 @@
     <title>Field Notes · Odin Anderson · Beach Monkey</title>
     <link>https://beachmonkey.ai/field-notes/</link>
     <atom:link href="https://beachmonkey.ai/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.</description>
+    <description>A timeline of what I&#x27;ve built, what it taught me, and how those lessons apply to a small business.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 31 Dec 2026 03:40:35 +0000</lastBuildDate>
-    <item>
-      <title>Progress, Not Peaks (coming soon)</title>
-      <link>https://beachmonkey.ai/field-notes/progress-not-peaks/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/progress-not-peaks/</guid>
-      <description>Progress, Not Peaks: a Field Notes article by Odin Anderson, coming soon.</description>
-    </item>
-    <item>
-      <title>Strong, Period: Starting Strength Training for Men Over 50</title>
-      <link>https://beachmonkey.ai/field-notes/strong-period/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/strong-period/</guid>
-      <description>Odin Anderson on starting strength training after 50: set a functional goal, find a crew, get good coaching, and make recovery part of the plan.</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
+    <lastBuildDate>Thu, 31 Dec 2026 07:20:04 +0000</lastBuildDate>
     <item>
       <title>Starship Fleet Tracker: A Starship View You Can Trust</title>
       <link>https://beachmonkey.ai/field-notes/starship-fleet-tracker/</link>
@@ -40,6 +27,64 @@
       <guid isPermaLink="true">https://beachmonkey.ai/field-notes/galactic-colonization-simulator/</guid>
       <description>This started as a long AI chat about modeling extraterrestrial life, from evolution rates to expansion and colonization, and became a dashboard. It tests one answer to the Fermi paradox.</description>
       <pubDate>Thu, 03 Sep 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Firing Myself as Sysadmin: Moving My Agents to Grok Bot (coming soon)</title>
+      <link>https://beachmonkey.ai/field-notes/grok-bot-switch/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/grok-bot-switch/</guid>
+      <description>How the switch to Grok Bot in late June and July 2026 kept the same flock while handing back the 80% of my time that had gone to keeping it running.</description>
+    </item>
+    <item>
+      <title>VRP Offer Modeler: Is the Package Enough?</title>
+      <link>https://beachmonkey.ai/field-notes/vrp-offer-modeler/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/vrp-offer-modeler/</guid>
+      <description>I retired from Microsoft under its voluntary retirement program, and I built this tool to think that decision through. Then I shared it in case it helps others.</description>
+      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Spacecraft Flight Simulator: From a Chat to a Flight Plan</title>
+      <link>https://beachmonkey.ai/field-notes/spacecraft-flight-simulator/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/spacecraft-flight-simulator/</guid>
+      <description>Project Hail Mary got me curious about the brachistochrone: accelerate halfway, flip, and decelerate the rest of the way.</description>
+      <pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Ruin: The Dark Chronicler</title>
+      <link>https://beachmonkey.ai/field-notes/ruin/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/ruin/</guid>
+      <description>Ruin was born during a Dry January, when I wanted a way to complain about it that was tragically epic.</description>
+      <pubDate>Sun, 01 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>DeepR: Make the Models Argue</title>
+      <link>https://beachmonkey.ai/field-notes/deepr/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/deepr/</guid>
+      <description>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test mixture-of-experts patterns. It&#x27;s a deep research assistant with three decision frameworks.</description>
+      <pubDate>Tue, 06 Jan 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>My First Flock: Starting a Flock of AI Agents (coming soon)</title>
+      <link>https://beachmonkey.ai/field-notes/first-flock/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/first-flock/</guid>
+      <description>How ClawdBot (now OpenClaw) arrived in January 2026 and I built a flock of agents that&#x27;s still running, with their own server and their own email and calendar accounts before that was common.</description>
+    </item>
+    <item>
+      <title>Kitchen dashboard (coming soon)</title>
+      <link>https://beachmonkey.ai/field-notes/kitchen-dashboard/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/kitchen-dashboard/</guid>
+      <description>An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</description>
+    </item>
+    <item>
+      <title>The Reasoning Spark: The Reasoning Model That Got Me Building Again (coming soon)</title>
+      <link>https://beachmonkey.ai/field-notes/deepseek-moment/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/deepseek-moment/</guid>
+      <description>How DeepSeek R1&#x27;s arrival in January 2025 turned me from an AI watcher back into a hands-on builder with a working chatbot.</description>
+    </item>
+    <item>
+      <title>What My 12-Year-Old Self Knew: Back to Science, Math and Technology (coming soon)</title>
+      <link>https://beachmonkey.ai/field-notes/dramatic-pause/</link>
+      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/dramatic-pause/</guid>
+      <description>How cancer treatment in late 2024, and the recovery that followed in 2025, sent me back to science, math and technology, and off social media.</description>
     </item>
     <item>
       <title>From My Flock to Your Business (coming soon)</title>
@@ -72,80 +117,22 @@
       <description>How a workout agent writes and reviews my daily training while a nutrition agent keeps me accountable, and both keep my dashboards current.</description>
     </item>
     <item>
-      <title>A Private Core and a Dumb Edge: Private network architecture (coming soon)</title>
+      <title>A Private Core and a Dumb Edge: Keeping My Agents on a Private Network (coming soon)</title>
       <link>https://beachmonkey.ai/field-notes/private-network/</link>
       <guid isPermaLink="true">https://beachmonkey.ai/field-notes/private-network/</guid>
       <description>How everything runs on a private network, with a deliberately bare edge server that holds only published code and nothing else.</description>
     </item>
     <item>
-      <title>Meet Me Where I&#x27;m At: Human in the loop: agents meet him where he&#x27;s at (coming soon)</title>
+      <title>Meet Me Where I&#x27;m At: Bringing Agent Work Into the Tools I Already Use (coming soon)</title>
       <link>https://beachmonkey.ai/field-notes/human-in-the-loop/</link>
       <guid isPermaLink="true">https://beachmonkey.ai/field-notes/human-in-the-loop/</guid>
       <description>How I keep a human in the loop by surfacing agent work in the tools I already use, and building my own when those fall short.</description>
     </item>
     <item>
-      <title>Firing Myself as Sysadmin: The switch to Grok Bot (coming soon)</title>
-      <link>https://beachmonkey.ai/field-notes/grok-bot-switch/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/grok-bot-switch/</guid>
-      <description>How the switch to Grok Bot in late June and July 2026 kept the same flock while handing back the 80% of my time that had gone to keeping it running.</description>
-    </item>
-    <item>
-      <title>The Day My Agents&#x27; Memory Became Mine: The sentinel event: personal context repo (coming soon)</title>
+      <title>The Day My Agents&#x27; Memory Became Mine: Putting What My Agents Knew in One Place (coming soon)</title>
       <link>https://beachmonkey.ai/field-notes/personal-context-repo/</link>
       <guid isPermaLink="true">https://beachmonkey.ai/field-notes/personal-context-repo/</guid>
       <description>How moving servers pushed me to pull everything my agents knew about me into one personal context I own, and why that changed everything that came after.</description>
-    </item>
-    <item>
-      <title>VRP Offer Modeler: Is the Package Enough?</title>
-      <link>https://beachmonkey.ai/field-notes/vrp-offer-modeler/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/vrp-offer-modeler/</guid>
-      <description>I retired from Microsoft under its voluntary retirement program, and I built this tool to think that decision through. Then I shared it in case it helps others.</description>
-      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Spacecraft Flight Simulator: From a Chat to a Flight Plan</title>
-      <link>https://beachmonkey.ai/field-notes/spacecraft-flight-simulator/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/spacecraft-flight-simulator/</guid>
-      <description>Project Hail Mary got me curious about the brachistochrone: accelerate halfway, flip, and decelerate the rest of the way.</description>
-      <pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Ruin: The Dark Chronicler</title>
-      <link>https://beachmonkey.ai/field-notes/ruin/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/ruin/</guid>
-      <description>Ruin was born during a Dry January, when I wanted a way to complain about it that was tragically epic.</description>
-      <pubDate>Sun, 01 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>DeepR: Make the Models Argue</title>
-      <link>https://beachmonkey.ai/field-notes/deepr/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/deepr/</guid>
-      <description>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test mixture-of-experts patterns. It&#x27;s a deep research assistant with three decision frameworks.</description>
-      <pubDate>Tue, 06 Jan 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>My First Flock: Back from treatment: the first flock (coming soon)</title>
-      <link>https://beachmonkey.ai/field-notes/first-flock/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/first-flock/</guid>
-      <description>How ClawdBot (now OpenClaw) arrived in January 2026 and I built a flock of agents that&#x27;s still running, with their own server and their own email and calendar accounts before that was common.</description>
-    </item>
-    <item>
-      <title>Kitchen dashboard (coming soon)</title>
-      <link>https://beachmonkey.ai/field-notes/kitchen-dashboard/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/kitchen-dashboard/</guid>
-      <description>An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</description>
-    </item>
-    <item>
-      <title>The Reasoning Spark: The DeepSeek moment (coming soon)</title>
-      <link>https://beachmonkey.ai/field-notes/deepseek-moment/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/deepseek-moment/</guid>
-      <description>How DeepSeek R1&#x27;s arrival in January 2025 turned me from an AI watcher back into a hands-on builder with a working chatbot.</description>
-    </item>
-    <item>
-      <title>What My 12-Year-Old Self Knew: The dramatic pause (coming soon)</title>
-      <link>https://beachmonkey.ai/field-notes/dramatic-pause/</link>
-      <guid isPermaLink="true">https://beachmonkey.ai/field-notes/dramatic-pause/</guid>
-      <description>How cancer treatment in late 2024, and the recovery that followed in 2025, sent me back to science, math and technology, and off social media.</description>
     </item>
   </channel>
 </rss>

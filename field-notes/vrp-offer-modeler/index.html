@@ -420,6 +420,11 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 }
 @media (max-width:900px){.fn-slider.timeline .tl-pop{display:none}}
 @media (prefers-reduced-motion:reduce){.fn-slider.timeline .tl-pop{transition:none!important}}
+/* the undated group's heading ("More stories coming soon"), below the dated timeline: a heading, not an entry.
+   No dot on the line, no box, no pointer; a dashed rule and the heading font set it apart from the entries' labels */
+.fn-slider.timeline>li.fn-group{margin:.6rem 0 .5rem;padding:1rem 0 .2rem 1.2rem;border-top:1px dashed rgba(240,168,31,.45);cursor:default}
+.fn-slider.timeline>li.fn-group::before{content:none;display:none}
+.fn-group-label{margin:0;font-family:var(--f-head);font-weight:700;font-size:.9rem;line-height:1.35;letter-spacing:.06em;color:var(--amber)}
 /* sleek themed scrollbar for the slider box: thin teal thumb, like the eyebrows, running along a thin purple
    line centred in the track, the violet of the timeline dots (--violet-h, 2px like their rings) */
 .fn-rail::-webkit-scrollbar{width:6px;height:6px}
@@ -458,10 +463,10 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 .fn-pn a:hover{border-color:var(--teal)}
 .fn-pn span{display:block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:.3rem}
 .fn-pn b{display:block;font-family:var(--f-head);font-size:.92rem;line-height:1.35}
-.fn-pn .pn-older{grid-column:2;text-align:right}
+.fn-pn .pn-older,.fn-pn .pn-next{grid-column:2;text-align:right}
 @media(max-width:600px){
  .fn-pn{grid-template-columns:minmax(0,1fr)}
- .fn-pn .pn-older{grid-column:auto}
+ .fn-pn .pn-older,.fn-pn .pn-next{grid-column:auto}
 }
 @media (max-width:900px){
   .fn-md{grid-template-columns:minmax(0,1fr);gap:1.6rem}
@@ -546,15 +551,7 @@ footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
 <p class="offer-line">Practical AI for small businesses.</p>
 </div>
 </section>
-<section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head" id="fn-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">
-<li data-entry="progress-not-peaks">
-<a aria-controls="fnp-progress-not-peaks" aria-expanded="false" class="tl-btn" href="/field-notes/progress-not-peaks/"><b>Coming soon</b>Progress, Not Peaks</a>
-<div aria-label="Progress, Not Peaks: preview" class="tl-pop" id="fnp-progress-not-peaks" role="region"><div><h4>Progress, Not Peaks</h4></div></div>
-</li>
-<li data-entry="strong-period">
-<a aria-controls="fnp-strong-period" aria-expanded="false" class="tl-btn" href="/field-notes/strong-period/"><b>December 18, 2026</b>Strong, Period</a>
-<div aria-label="Strong, Period: preview" class="tl-pop" id="fnp-strong-period" role="region"><div><h4>Starting Strength Training for Men Over 50</h4><p>Odin Anderson on starting strength training after 50: set a functional goal, find a crew, get good coaching, and make recovery part of the plan.</p></div></div>
-</li>
+<section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head" id="fn-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of what I've built, what it taught me, and how those lessons apply to a small business.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes, newest first, then more stories coming soon" class="timeline fn-slider" id="fn-slider">
 <li data-entry="starship-fleet-tracker">
 <a aria-controls="fnp-starship-fleet-tracker" aria-expanded="false" class="tl-btn" href="/field-notes/starship-fleet-tracker/"><b>December 5, 2026</b>Starship Fleet Tracker</a>
 <div aria-label="Starship Fleet Tracker: preview" class="tl-pop" id="fnp-starship-fleet-tracker" role="region"><div><h4>A Starship View You Can Trust</h4><p>I&#x27;m a SpaceX fan and couldn&#x27;t find one view of where every Starship stood, so I built one.</p></div></div>
@@ -567,6 +564,43 @@ footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
 <a aria-controls="fnp-galactic-colonization-simulator" aria-expanded="false" class="tl-btn" href="/field-notes/galactic-colonization-simulator/"><b>September 3, 2026</b>Galactic Colonization Simulator</a>
 <div aria-label="Galactic Colonization Simulator: preview" class="tl-pop" id="fnp-galactic-colonization-simulator" role="region"><div><h4>So Where Is Everybody?</h4><p>This started as a long AI chat about modeling extraterrestrial life, from evolution rates to expansion and colonization, and became a dashboard.</p></div></div>
 </li>
+<li data-entry="grok-bot-switch">
+<a aria-controls="fnp-grok-bot-switch" aria-expanded="false" class="tl-btn" href="/field-notes/grok-bot-switch/"><b>Late June – July 2026</b>Firing Myself as Sysadmin</a>
+<div aria-label="Firing Myself as Sysadmin: preview" class="tl-pop" id="fnp-grok-bot-switch" role="region"><div><h4>Moving My Agents to Grok Bot</h4><p>How the switch to Grok Bot in late June and July 2026 kept the same flock while handing back the 80% of my time that had gone to keeping it running.</p></div></div>
+</li>
+<li data-entry="vrp-offer-modeler" class="now active">
+<a aria-controls="fnp-vrp-offer-modeler" aria-expanded="false" aria-current="page" class="tl-btn" href="/field-notes/vrp-offer-modeler/"><b>May 5, 2026</b>VRP Offer Modeler</a>
+<div aria-label="VRP Offer Modeler: preview" class="tl-pop" id="fnp-vrp-offer-modeler" role="region"><div><h4>Is the Package Enough?</h4><p>I retired from Microsoft under its voluntary retirement program, and I built this tool to think that decision through.</p></div></div>
+</li>
+<li data-entry="spacecraft-flight-simulator">
+<a aria-controls="fnp-spacecraft-flight-simulator" aria-expanded="false" class="tl-btn" href="/field-notes/spacecraft-flight-simulator/"><b>April 17, 2026</b>Spacecraft Flight Simulator</a>
+<div aria-label="Spacecraft Flight Simulator: preview" class="tl-pop" id="fnp-spacecraft-flight-simulator" role="region"><div><h4>From a Chat to a Flight Plan</h4><p>Project Hail Mary got me curious about the brachistochrone: accelerate halfway, flip, and decelerate the rest of the way.</p></div></div>
+</li>
+<li data-entry="ruin">
+<a aria-controls="fnp-ruin" aria-expanded="false" class="tl-btn" href="/field-notes/ruin/"><b>February 1, 2026</b>Ruin</a>
+<div aria-label="Ruin: preview" class="tl-pop" id="fnp-ruin" role="region"><div><h4>The Dark Chronicler</h4><p>Ruin was born during a Dry January, when I wanted a way to complain about it that was tragically epic.</p></div></div>
+</li>
+<li data-entry="deepr">
+<a aria-controls="fnp-deepr" aria-expanded="false" class="tl-btn" href="/field-notes/deepr/"><b>January 6, 2026</b>DeepR</a>
+<div aria-label="DeepR: preview" class="tl-pop" id="fnp-deepr" role="region"><div><h4>Make the Models Argue</h4><p>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test mixture-of-experts patterns.</p></div></div>
+</li>
+<li data-entry="first-flock">
+<a aria-controls="fnp-first-flock" aria-expanded="false" class="tl-btn" href="/field-notes/first-flock/"><b>January 2026</b>My First Flock</a>
+<div aria-label="My First Flock: preview" class="tl-pop" id="fnp-first-flock" role="region"><div><h4>Starting a Flock of AI Agents</h4><p>How ClawdBot (now OpenClaw) arrived in January 2026 and I built a flock of agents that&#x27;s still running, with their own server and their own…</p></div></div>
+</li>
+<li data-entry="kitchen-dashboard">
+<a aria-controls="fnp-kitchen-dashboard" aria-expanded="false" class="tl-btn" href="/field-notes/kitchen-dashboard/"><b>January 2026</b>Kitchen dashboard</a>
+<div aria-label="Kitchen dashboard: preview" class="tl-pop" id="fnp-kitchen-dashboard" role="region"><div><p>An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</p></div></div>
+</li>
+<li data-entry="deepseek-moment">
+<a aria-controls="fnp-deepseek-moment" aria-expanded="false" class="tl-btn" href="/field-notes/deepseek-moment/"><b>January 2025</b>The Reasoning Spark</a>
+<div aria-label="The Reasoning Spark: preview" class="tl-pop" id="fnp-deepseek-moment" role="region"><div><h4>The Reasoning Model That Got Me Building Again</h4><p>How DeepSeek R1&#x27;s arrival in January 2025 turned me from an AI watcher back into a hands-on builder with a working chatbot.</p></div></div>
+</li>
+<li data-entry="dramatic-pause">
+<a aria-controls="fnp-dramatic-pause" aria-expanded="false" class="tl-btn" href="/field-notes/dramatic-pause/"><b>Late 2024 – December 2024</b>What My 12-Year-Old Self Knew</a>
+<div aria-label="What My 12-Year-Old Self Knew: preview" class="tl-pop" id="fnp-dramatic-pause" role="region"><div><h4>Back to Science, Math and Technology</h4><p>How cancer treatment in late 2024, and the recovery that followed in 2025, sent me back to science, math and technology, and off social media.</p></div></div>
+</li>
+<li class="fn-group"><h3 class="fn-group-label" id="fn-more">More stories coming soon</h3></li>
 <li data-entry="flock-to-your-business">
 <a aria-controls="fnp-flock-to-your-business" aria-expanded="false" class="tl-btn" href="/field-notes/flock-to-your-business/"><b>Coming soon</b>From My Flock to Your Business</a>
 <div aria-label="From My Flock to Your Business: preview" class="tl-pop" id="fnp-flock-to-your-business" role="region"><div><p>How the patterns I built for myself became individual training and small-business work, especially for teams that hand tasks out to people.</p></div></div>
@@ -589,51 +623,15 @@ footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
 </li>
 <li data-entry="private-network">
 <a aria-controls="fnp-private-network" aria-expanded="false" class="tl-btn" href="/field-notes/private-network/"><b>Coming soon</b>A Private Core and a Dumb Edge</a>
-<div aria-label="A Private Core and a Dumb Edge: preview" class="tl-pop" id="fnp-private-network" role="region"><div><h4>Private network architecture</h4><p>How everything runs on a private network, with a deliberately bare edge server that holds only published code and nothing else.</p></div></div>
+<div aria-label="A Private Core and a Dumb Edge: preview" class="tl-pop" id="fnp-private-network" role="region"><div><h4>Keeping My Agents on a Private Network</h4><p>How everything runs on a private network, with a deliberately bare edge server that holds only published code and nothing else.</p></div></div>
 </li>
 <li data-entry="human-in-the-loop">
 <a aria-controls="fnp-human-in-the-loop" aria-expanded="false" class="tl-btn" href="/field-notes/human-in-the-loop/"><b>Coming soon</b>Meet Me Where I&#x27;m At</a>
-<div aria-label="Meet Me Where I&#x27;m At: preview" class="tl-pop" id="fnp-human-in-the-loop" role="region"><div><h4>Human in the loop: agents meet him where he&#x27;s at</h4><p>How I keep a human in the loop by surfacing agent work in the tools I already use, and building my own when those fall short.</p></div></div>
-</li>
-<li data-entry="grok-bot-switch">
-<a aria-controls="fnp-grok-bot-switch" aria-expanded="false" class="tl-btn" href="/field-notes/grok-bot-switch/"><b>Late June – July 2026</b>Firing Myself as Sysadmin</a>
-<div aria-label="Firing Myself as Sysadmin: preview" class="tl-pop" id="fnp-grok-bot-switch" role="region"><div><h4>The switch to Grok Bot</h4><p>How the switch to Grok Bot in late June and July 2026 kept the same flock while handing back the 80% of my time that had gone to keeping it running.</p></div></div>
+<div aria-label="Meet Me Where I&#x27;m At: preview" class="tl-pop" id="fnp-human-in-the-loop" role="region"><div><h4>Bringing Agent Work Into the Tools I Already Use</h4><p>How I keep a human in the loop by surfacing agent work in the tools I already use, and building my own when those fall short.</p></div></div>
 </li>
 <li data-entry="personal-context-repo">
 <a aria-controls="fnp-personal-context-repo" aria-expanded="false" class="tl-btn" href="/field-notes/personal-context-repo/"><b>Coming soon</b>The Day My Agents&#x27; Memory Became Mine</a>
-<div aria-label="The Day My Agents&#x27; Memory Became Mine: preview" class="tl-pop" id="fnp-personal-context-repo" role="region"><div><h4>The sentinel event: personal context repo</h4><p>How moving servers pushed me to pull everything my agents knew about me into one personal context I own, and why that changed everything…</p></div></div>
-</li>
-<li data-entry="vrp-offer-modeler" class="now active">
-<a aria-controls="fnp-vrp-offer-modeler" aria-expanded="false" aria-current="page" class="tl-btn" href="/field-notes/vrp-offer-modeler/"><b>May 5, 2026</b>VRP Offer Modeler</a>
-<div aria-label="VRP Offer Modeler: preview" class="tl-pop" id="fnp-vrp-offer-modeler" role="region"><div><h4>Is the Package Enough?</h4><p>I retired from Microsoft under its voluntary retirement program, and I built this tool to think that decision through.</p></div></div>
-</li>
-<li data-entry="spacecraft-flight-simulator">
-<a aria-controls="fnp-spacecraft-flight-simulator" aria-expanded="false" class="tl-btn" href="/field-notes/spacecraft-flight-simulator/"><b>April 17, 2026</b>Spacecraft Flight Simulator</a>
-<div aria-label="Spacecraft Flight Simulator: preview" class="tl-pop" id="fnp-spacecraft-flight-simulator" role="region"><div><h4>From a Chat to a Flight Plan</h4><p>Project Hail Mary got me curious about the brachistochrone: accelerate halfway, flip, and decelerate the rest of the way.</p></div></div>
-</li>
-<li data-entry="ruin">
-<a aria-controls="fnp-ruin" aria-expanded="false" class="tl-btn" href="/field-notes/ruin/"><b>February 1, 2026</b>Ruin</a>
-<div aria-label="Ruin: preview" class="tl-pop" id="fnp-ruin" role="region"><div><h4>The Dark Chronicler</h4><p>Ruin was born during a Dry January, when I wanted a way to complain about it that was tragically epic.</p></div></div>
-</li>
-<li data-entry="deepr">
-<a aria-controls="fnp-deepr" aria-expanded="false" class="tl-btn" href="/field-notes/deepr/"><b>January 6, 2026</b>DeepR</a>
-<div aria-label="DeepR: preview" class="tl-pop" id="fnp-deepr" role="region"><div><h4>Make the Models Argue</h4><p>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test mixture-of-experts patterns.</p></div></div>
-</li>
-<li data-entry="first-flock">
-<a aria-controls="fnp-first-flock" aria-expanded="false" class="tl-btn" href="/field-notes/first-flock/"><b>January 2026</b>My First Flock</a>
-<div aria-label="My First Flock: preview" class="tl-pop" id="fnp-first-flock" role="region"><div><h4>Back from treatment: the first flock</h4><p>How ClawdBot (now OpenClaw) arrived in January 2026 and I built a flock of agents that&#x27;s still running, with their own server and their own…</p></div></div>
-</li>
-<li data-entry="kitchen-dashboard">
-<a aria-controls="fnp-kitchen-dashboard" aria-expanded="false" class="tl-btn" href="/field-notes/kitchen-dashboard/"><b>January 2026</b>Kitchen dashboard</a>
-<div aria-label="Kitchen dashboard: preview" class="tl-pop" id="fnp-kitchen-dashboard" role="region"><div><p>An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</p></div></div>
-</li>
-<li data-entry="deepseek-moment">
-<a aria-controls="fnp-deepseek-moment" aria-expanded="false" class="tl-btn" href="/field-notes/deepseek-moment/"><b>January 2025</b>The Reasoning Spark</a>
-<div aria-label="The Reasoning Spark: preview" class="tl-pop" id="fnp-deepseek-moment" role="region"><div><h4>The DeepSeek moment</h4><p>How DeepSeek R1&#x27;s arrival in January 2025 turned me from an AI watcher back into a hands-on builder with a working chatbot.</p></div></div>
-</li>
-<li data-entry="dramatic-pause">
-<a aria-controls="fnp-dramatic-pause" aria-expanded="false" class="tl-btn" href="/field-notes/dramatic-pause/"><b>Late 2024 – December 2024</b>What My 12-Year-Old Self Knew</a>
-<div aria-label="What My 12-Year-Old Self Knew: preview" class="tl-pop" id="fnp-dramatic-pause" role="region"><div><h4>The dramatic pause</h4><p>How cancer treatment in late 2024, and the recovery that followed in 2025, sent me back to science, math and technology, and off social media.</p></div></div>
+<div aria-label="The Day My Agents&#x27; Memory Became Mine: preview" class="tl-pop" id="fnp-personal-context-repo" role="region"><div><h4>Putting What My Agents Knew in One Place</h4><p>How moving servers pushed me to pull everything my agents knew about me into one personal context I own, and why that changed everything…</p></div></div>
 </li>
 </ol></nav>
 <div class="fn-main" id="fn-main"><article class="fn-read" data-entry="vrp-offer-modeler" id="article-vrp-offer-modeler">
@@ -657,7 +655,7 @@ footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
 Live: <a href="https://beachmonkey-ai.github.io/vrp-modeler/">https://beachmonkey-ai.github.io/vrp-modeler/</a></p></div>
 <p class="fn-links"><a href="https://beachmonkey-ai.github.io/vrp-modeler/">Open the project →</a> <a href="https://github.com/BeachMonkey-AI/vrp-modeler">Repo →</a></p>
 </article>
-<nav aria-label="More Field Notes" class="fn-pn"><a class="pn-newer" href="/field-notes/personal-context-repo/" rel="prev"><span>← Newer</span><b>The Day My Agents&#x27; Memory Became Mine</b></a><a class="pn-older" href="/field-notes/spacecraft-flight-simulator/" rel="next"><span>Older →</span><b>Spacecraft Flight Simulator</b></a></nav></div>
+<nav aria-label="More Field Notes" class="fn-pn"><a class="pn-newer" href="/field-notes/grok-bot-switch/" rel="prev"><span>← Newer</span><b>Firing Myself as Sysadmin</b></a><a class="pn-older" href="/field-notes/spacecraft-flight-simulator/" rel="next"><span>Older →</span><b>Spacecraft Flight Simulator</b></a></nav></div>
 </div></div></section>
 </main>
 <footer class="site-footer">
@@ -673,7 +671,9 @@ Live: <a href="https://beachmonkey-ai.github.io/vrp-modeler/">https://beachmonke
   // Leaving the slider returns the highlight to the current note.
   (function(){
     var tl=document.getElementById('fn-slider'); if(!tl) return;
-    var items=[].slice.call(tl.children), home=tl.querySelector('li.now'), rail=tl.parentElement;
+    // the entries (the undated group's heading is a list item too, but not an entry)
+    var items=[].slice.call(tl.children).filter(function(x){return x.hasAttribute('data-entry')});
+    var home=tl.querySelector('li.now'), rail=tl.parentElement;
     // the preview card floats beside the entry only in the two-column layout; on phone/tablet there is no card
     var wide=window.matchMedia('(min-width:901px)');
     // place the open entry's card to the right of its button, clamped inside the viewport (position:fixed)

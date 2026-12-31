@@ -5,8 +5,13 @@ style, hero, section heading, footer, slider script), the entry list (the <ol id
 newest first) and every entry's article pane. From it this script writes
   field-notes/index.html          the newest entry: slider on the left, article on the right
   field-notes/<slug>/index.html   one page per entry, same hero, slider and layout, that entry active
-  assets/og/<slug>.jpg            1200x630 Open Graph image per entry   (--og, needs Playwright + Edge)
+  assets/og/<slug>.jpg            1200x630 Open Graph image per entry   (--og, or --og=<slug>,<slug> for some;
+                                  needs Playwright + Edge)
   feed.xml                        RSS 2.0, same order as the slider
+
+The slider has two groups: the dated timeline, newest first, then the undated entries under the heading
+"More stories coming soon" (a list item that is not an entry), in the source order. Newer/Older links stay within
+the dated timeline and Previous/Next links within the undated group; nothing links one group to the other.
   sitemap.xml, robots.txt, 404.html
 
 The slider is the About page career timeline component (ol.timeline > li > .tl-btn with a <b>
@@ -16,7 +21,7 @@ top; up to 900px wide the slider is an accordion instead (the article opens inli
 at the top); without JS the links simply open the pages. The preview card shows the note's subtitle and a short
 description from its own summary.
 
-Usage:  python tools/build_site.py [--og]
+Usage:  python tools/build_site.py [--og | --og=<slug>,<slug>]
 Re-run it after editing tools/field-notes-source.html. Do not edit the generated field-notes pages.
 """
 import html
@@ -30,8 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://beachmonkey.ai"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 FEED_TITLE = "Field Notes · Odin Anderson · Beach Monkey"
-FEED_DESC = ("A timeline of the builds, the lessons they hold for a small business, "
-             "and the story of the journey through AI, in order.")
+FEED_DESC = "A timeline of what I've built, what it taught me, and how those lessons apply to a small business."
+GROUP_LABEL = "More stories coming soon"  # heading of the undated entries, below the dated timeline
 SITE_OG_ALT = ("Deep field of distant galaxies above the glowing edge of a planet, "
                "with the headline Turning edge cases into mechanisms.")
 
@@ -92,6 +97,20 @@ def parse_date(when):
         return None
 
 
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december"]
+
+
+def when_key(when):
+    """Sort key for a date label ("May 5, 2026", "January 2026", "Late June – July 2026", "Late 2024 – December 2024"):
+    the last date it names, as (year, month, day); a missing month or day counts as 0."""
+    last = re.split(r"\s+[–-]\s+", when)[-1].lower()
+    year = re.search(r"\b(\d{4})\b", last)
+    month = next((i + 1 for i, m in enumerate(MONTHS) if m in last), 0)
+    day = re.search(r"\b(\d{1,2}),", last)
+    return (int(year.group(1)) if year else 0, month, int(day.group(1)) if day else 0)
+
+
 # ---------------------------------------------------------------- parse the slider page
 FN = read("tools/field-notes-source.html")
 HEAD_FN = FN[:FN.index("<style>")]  # head of /field-notes/ (title, description, canonical, OG)
@@ -143,6 +162,14 @@ for slug in order:
         preview_alt=html.unescape(prev_m.group(1)) if prev_m else "",
     ))
 
+# two groups: the dated timeline, newest first (a stable sort, so entries with the same date keep the source
+# order), then the undated entries under GROUP_LABEL, in the source order
+DATED = sorted((e for e in ENTRIES if e["when"]), key=lambda e: when_key(e["when"]), reverse=True)
+UNDATED = [e for e in ENTRIES if not e["when"]]
+ENTRIES = DATED + UNDATED
+for e in ENTRIES:
+    e["group"] = DATED if e["when"] else UNDATED
+
 
 # ---------------------------------------------------------------- shared head
 def head(*, title, desc, url, og_title, og_desc, og_image, og_alt, og_type="website",
@@ -179,6 +206,9 @@ def slider(active, own_page):
     lis = []
     for e in ENTRIES:
         s, on = e["slug"], e["slug"] == active
+        if e is (UNDATED[0] if UNDATED else None):
+            # the undated group's heading: part of the list but not an entry (no data-entry, no link, no dot)
+            lis.append(f'<li class="fn-group"><h3 class="fn-group-label" id="fn-more">{esc(GROUP_LABEL)}</h3></li>')
         cls = ' class="now active"' if on else ""
         cur = (' aria-current="page"' if own_page else ' aria-current="true"') if on else ""
         label = e["when"] or "Coming soon"
@@ -193,7 +223,8 @@ def slider(active, own_page):
             f'<div aria-label="{esc(e["title"])}: preview" class="tl-pop" id="fnp-{s}" role="region"><div>'
             f'{pop}</div></div>\n</li>')
     return ('<nav aria-label="Field Notes timeline" class="fn-rail">'
-            '<ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">\n'
+            '<ol aria-label="Field Notes, newest first, then more stories coming soon" class="timeline fn-slider" '
+            'id="fn-slider">\n'
             + "\n".join(lis) + "\n</ol></nav>")
 
 
@@ -228,13 +259,18 @@ def fn_page(i, e, index=False):
     extra = '<meta property="article:author" content="Odin Anderson">\n'
     if dt:
         extra += f'<meta property="article:published_time" content="{dt.date().isoformat()}">\n'
+    # Newer/Older within the dated timeline; Previous/Next within the undated group; never across the two
+    grp = e["group"]
+    j = grp.index(e)
+    back, fwd = (("pn-newer", "← Newer"), ("pn-older", "Older →")) if e["when"] else \
+        (("pn-prev", "← Previous"), ("pn-next", "Next →"))
     pn = []
-    if i > 0:
-        n = ENTRIES[i - 1]
-        pn.append(f'<a class="pn-newer" href="/field-notes/{n["slug"]}/" rel="prev"><span>← Newer</span><b>{esc(n["title"])}</b></a>')
-    if i < len(ENTRIES) - 1:
-        o = ENTRIES[i + 1]
-        pn.append(f'<a class="pn-older" href="/field-notes/{o["slug"]}/" rel="next"><span>Older →</span><b>{esc(o["title"])}</b></a>')
+    if j > 0:
+        n = grp[j - 1]
+        pn.append(f'<a class="{back[0]}" href="/field-notes/{n["slug"]}/" rel="prev"><span>{back[1]}</span><b>{esc(n["title"])}</b></a>')
+    if j < len(grp) - 1:
+        o = grp[j + 1]
+        pn.append(f'<a class="{fwd[0]}" href="/field-notes/{o["slug"]}/" rel="next"><span>{fwd[1]}</span><b>{esc(o["title"])}</b></a>')
     if index:
         top = HEAD_FN + hash_redirect()
     else:
@@ -407,15 +443,22 @@ h1{{font-family:Orbitron;font-weight:700;font-size:{size}px;line-height:1.14;let
 </div></body></html>"""
 
 
-def render_og():
+def render_og(only=None):
+    """Render the share images: every entry, or only the slugs in `only`."""
     import tempfile
     from playwright.sync_api import sync_playwright
+    if only:
+        unknown = sorted(set(only) - {e["slug"] for e in ENTRIES})
+        if unknown:
+            sys.exit(f"--og: unknown entries {unknown}")
     outdir = ROOT / "assets" / "og"
     outdir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         browser = p.chromium.launch(executable_path=EDGE, headless=True)
         page = browser.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1)
         for e in ENTRIES:
+            if only and e["slug"] not in only:
+                continue
             f = Path(tmp) / f"{e['slug']}.html"
             f.write_text(og_html(e), encoding="utf-8")
             page.goto(f.as_uri())
@@ -435,8 +478,11 @@ def main():
     write("robots.txt", ROBOTS)
     write("404.html", page_404())
     print(f"field-notes/index.html, {len(ENTRIES)} article pages, feed.xml, sitemap.xml, robots.txt, 404.html")
-    if "--og" in sys.argv:
-        render_og()
+    for a in sys.argv[1:]:
+        if a == "--og":
+            render_og()
+        elif a.startswith("--og="):
+            render_og([s for s in a[len("--og="):].split(",") if s])
 
 
 if __name__ == "__main__":
