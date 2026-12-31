@@ -420,15 +420,20 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 }
 @media (max-width:900px){.fn-slider.timeline .tl-pop{display:none}}
 @media (prefers-reduced-motion:reduce){.fn-slider.timeline .tl-pop{transition:none!important}}
-/* sleek themed scrollbar for the slider box: thin teal thumb on a clear track, like the eyebrows */
+/* sleek themed scrollbar for the slider box: thin teal thumb, like the eyebrows, running along a thin purple
+   line centred in the track, the violet of the timeline dots (--violet-h, 2px like their rings) */
 .fn-rail::-webkit-scrollbar{width:6px;height:6px}
-.fn-rail::-webkit-scrollbar-track{background:transparent}
+.fn-rail::-webkit-scrollbar-track{background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(155,132,255,.7) calc(50% - 1px),rgba(155,132,255,.7) calc(50% + 1px),transparent calc(50% + 1px))}
 .fn-rail::-webkit-scrollbar-thumb{background:rgba(94,234,212,.45);border-radius:999px}
 .fn-rail::-webkit-scrollbar-thumb:hover{background:var(--teal)}
 .fn-rail::-webkit-scrollbar-corner{background:transparent}
-/* Firefox (no ::-webkit-scrollbar): the standard properties. Chrome 121+ would let these override the 6px
-   rules above with its wider "thin" bar, so they are applied only where ::-webkit-scrollbar is unsupported */
-@supports not selector(::-webkit-scrollbar){.fn-rail{scrollbar-width:thin;scrollbar-color:rgba(94,234,212,.55) transparent}}
+/* Firefox (no ::-webkit-scrollbar): the standard properties can't draw a line, so the track is a subtle solid
+   purple. Chrome 121+ would let these override the 6px rules above with its wider "thin" bar, so they are
+   applied only where ::-webkit-scrollbar is unsupported */
+@supports not selector(::-webkit-scrollbar){.fn-rail{scrollbar-width:thin;scrollbar-color:rgba(94,234,212,.55) rgba(155,132,255,.16)}}
+/* the Field Notes section header: where the page settles when a note is selected or opened directly */
+#fn-head{scroll-margin-top:12px}
+.fn-read[tabindex="-1"]:focus{outline:none}
 .fn-main{min-width:0}
 .fn-read[hidden]{display:none}
 .fn-meta{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:0 0 .6rem}
@@ -496,7 +501,7 @@ section.block.a3-first{padding-top:28px}
 <p class="offer-line">Practical AI for small businesses.</p>
 </div>
 </section>
-<section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">
+<section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head" id="fn-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">
 <li data-entry="progress-not-peaks">
 <a aria-controls="fnp-progress-not-peaks" aria-expanded="false" class="tl-btn" href="/field-notes/progress-not-peaks/"><b>Coming soon</b>Progress, Not Peaks</a>
 <div aria-label="Progress, Not Peaks: preview" class="tl-pop" id="fnp-progress-not-peaks" role="region"><div><h4>Progress, Not Peaks</h4><p>Full article coming soon.</p></div></div>
@@ -604,8 +609,10 @@ section.block.a3-first{padding-top:28px}
 
   // Field Notes slider: the About page career timeline script, ported.
   // Hover (mouse), focus (keyboard) or tap moves the highlight and opens the quick preview.
-  // Each entry is a real link, so click, tap or Enter opens that note's own page; middle-click,
-  // open-in-new-tab and no-JS work as for any link. Leaving the slider returns the highlight to the current note.
+  // Each entry is a real link to that note's own page; middle-click, open-in-new-tab and no-JS work as for
+  // any link. With JS, a plain click, tap or Enter (and the article's Newer/Older links) fetches the note's page
+  // and swaps in only its article, so the page stays where it is (see "keep the page in place" below).
+  // Leaving the slider returns the highlight to the current note.
   (function(){
     var tl=document.getElementById('fn-slider'); if(!tl) return;
     var items=[].slice.call(tl.children), home=tl.querySelector('li.now'), rail=tl.parentElement;
@@ -646,20 +653,20 @@ section.block.a3-first{padding-top:28px}
     var lastScroll=0; function scrolled(){lastScroll=Date.now()}
     window.addEventListener('scroll',scrolled,{passive:true});
     rail.addEventListener('scroll',scrolled,{passive:true});
+    var quiet=null; // the entry just selected: its preview stays closed until the pointer leaves it
     items.forEach(function(li){
       var btn=li.querySelector('.tl-btn');
       var pressing=false; // focus that comes from a tap/click is handled by the click handler instead
       // mousemove (not mouseenter) so previews don't flash open as the page scrolls under a still cursor
       li.addEventListener('mousemove',function(){
+        if(quiet===li) return;
         if(hoverable.matches && Date.now()-lastScroll>150 && !li.classList.contains('open')) set(li,true);
       });
+      li.addEventListener('mouseleave',function(){if(quiet===li) quiet=null});
       btn.addEventListener('pointerdown',function(){pressing=true});
       btn.addEventListener('focus',function(){if(!pressing) set(li,true)});
       btn.addEventListener('pointerup',function(){setTimeout(function(){pressing=false},0)});
-      btn.addEventListener('click',function(e){
-        // the link opens the note's page; mark the entry as selected while it loads
-        if(e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)) set(li,false);
-      });
+      // click, tap and Enter: handled by the document click listener below
     });
     tl.addEventListener('mouseleave',function(){
       if(!hoverable.matches) return;
@@ -677,5 +684,211 @@ section.block.a3-first{padding-top:28px}
     }
     center();
     if(document.fonts) document.fonts.ready.then(center);
+
+    // ---- keep the page in place when switching notes (progressive enhancement) ----
+    // A plain click/tap/Enter on a slider entry or on the article's Newer/Older link fetches that page, swaps in
+    // its article area (#fn-main: the article and Newer/Older), head metadata and hero heading, updates the
+    // slider, and pushes the URL; Back/Forward swap the same way. Anything unexpected falls back to a normal
+    // page load. Targets come from the links' own hrefs: no paths are written into this script, so it also
+    // works on a copy where every link is relative and the index and note pages sit at different depths.
+    var main=document.getElementById('fn-main'), head=document.getElementById('fn-head');
+    if(!main||!window.fetch||!window.DOMParser||!window.URL||!history.pushState) return;
+    var here=location.href;   // the address every relative link in this document is currently written against
+    var seq=0, ctl=null, cache={}, userAt=0, setY=null;
+    var live=document.createElement('p'); live.className='sr-only'; live.setAttribute('aria-live','polite');
+    document.body.appendChild(live);
+    function strip(u){var x=new URL(u,location.href); x.hash=''; return x.href}
+
+    // relative links: rewrite them for a new document address, so they keep pointing at the same files
+    var ABS=/^(?:[a-z][a-z0-9+.\-]*:|\/|#)/i;   // scheme:, /root, //host and #hash are left alone
+    function relTo(u,base){
+      if(u.protocol!==base.protocol||u.host!==base.host) return u.href;
+      var a=u.pathname.split('/'), b=base.pathname.split('/'), i=0, out=[];
+      b.pop();   // the base's own file name (empty for a directory URL)
+      while(i<b.length&&i<a.length-1&&a[i]===b[i]) i++;
+      for(var k=i;k<b.length;k++) out.push('..');
+      var r=out.concat(a.slice(i)).join('/');
+      if(!r||/^[^\/]*:/.test(r)) r='./'+r;
+      return r+u.search+u.hash;
+    }
+    function fix(v,from,to){
+      var t=v.trim();
+      if(!t||ABS.test(t)) return v;
+      try{return relTo(new URL(t,from),new URL(to))}catch(e){return v}
+    }
+    function fixSet(v,from,to){
+      var changed=false, out=v.split(',').map(function(c){
+        var m=c.trim().match(/^(\S+)(\s[\s\S]*)?$/); if(!m) return c;
+        var n=fix(m[1],from,to); if(n!==m[1]) changed=true;
+        return n+(m[2]||'');
+      });
+      return changed?out.join(', '):v;
+    }
+    function fixCss(v,from,to){
+      return v.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(all,q,u){var n=fix(u,from,to); return n===u?all:all.replace(u,n)});
+    }
+    // <style> sheets are left as they are: browsers resolve their url()s once, when the sheet is parsed
+    function rebase(root,from,to){
+      if(strip(from)===strip(to)) return;
+      [root].concat([].slice.call(root.querySelectorAll('[href],[src],[srcset],[poster],[action],[style]'))).forEach(function(el){
+        if(!el.getAttribute) return;
+        ['href','src','poster','action'].forEach(function(k){
+          var v=el.getAttribute(k); if(v===null) return;
+          var n=fix(v,from,to); if(n!==v) el.setAttribute(k,n);
+        });
+        var s=el.getAttribute('srcset'); if(s!==null){var ns=fixSet(s,from,to); if(ns!==s) el.setAttribute('srcset',ns);}
+        var st=el.getAttribute('style'); if(st){var nc=fixCss(st,from,to); if(nc!==st) el.setAttribute('style',nc);}
+      });
+    }
+
+    // settle with the Field Notes header at the top: the top of its first text line, a small margin above,
+    // below the nav if the nav is fixed or sticky. Only window.scrollTo, instant: the element scroll-into-view API made iOS jump.
+    function navOffset(){
+      var n=document.querySelector('header.nav'); if(!n) return 0;
+      var p=getComputedStyle(n).position;
+      return p==='fixed'||p==='sticky'?n.offsetHeight:0;
+    }
+    function headY(){
+      var w=document.createTreeWalker(head,NodeFilter.SHOW_TEXT), t, top=null;
+      while((t=w.nextNode())){
+        if(!t.nodeValue.trim()) continue;
+        var r=document.createRange(); r.selectNodeContents(t);
+        var b=r.getClientRects()[0]; if(b) top=b.top;
+        break;
+      }
+      if(top===null) top=head.getBoundingClientRect().top;
+      var m=window.matchMedia('(max-width:600px)').matches?10:14;
+      return Math.max(0,Math.round(top+window.pageYOffset-m-navOffset()));
+    }
+    function toHead(){
+      if(!head) return;
+      var y=headY();
+      if(Math.abs(window.pageYOffset-y)>2){
+        try{window.scrollTo({top:y,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,y)}
+      }
+      setY=window.pageYOffset;
+    }
+    // the reader's own scrolling (wheel, touch drag, scroll keys, the scrollbar) wins over any pending settle
+    function user(){userAt=Date.now()}
+    window.addEventListener('wheel',user,{passive:true});
+    window.addEventListener('touchmove',user,{passive:true});
+    window.addEventListener('keydown',function(e){
+      if(/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| |Spacebar)$/.test(e.key)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) user();
+    });
+    window.addEventListener('mousedown',function(e){
+      var d=document.documentElement; if(e.clientX>=d.clientWidth||e.clientY>=d.clientHeight) user();
+    });
+
+    // direct loads and deep links of a note's page (its slider entry is aria-current="page") land with the header
+    // at the top; the index stays at the top. A hash naming another element on the page is respected, and so is
+    // the browser's own scroll restoration on Back/Forward into the page.
+    if(head&&home&&home.querySelector('.tl-btn[aria-current="page"]')){
+      var h=location.hash.slice(1), navType='';
+      try{h=decodeURIComponent(h)}catch(e){}
+      try{navType=performance.getEntriesByType('navigation')[0].type}catch(e){}
+      var restores=navType==='back_forward'&&history.scrollRestoration!=='manual';
+      if(!(h&&h!==head.id&&document.getElementById(h))&&!restores){
+        var t0=Date.now();
+        // fonts can still change the hero's height: settle again, unless the reader (or anything else) has scrolled
+        var again=function(){if(userAt<t0&&setY!==null&&Math.abs(window.pageYOffset-setY)<=2) toHead()};
+        toHead();
+        if(document.fonts&&document.fonts.ready) document.fonts.ready.then(again);
+        window.addEventListener('load',again);
+      }
+    }
+
+    function parse(text,url){
+      var doc=new DOMParser().parseFromString(text,'text/html');
+      var m=doc.getElementById('fn-main'), s=doc.getElementById('fn-slider');
+      if(!m||!m.querySelector('.fn-read')||!s) throw new Error('not a Field Notes page');
+      return {doc:doc,url:url};
+    }
+    function load(url){
+      var key=strip(url), c=cache[key];
+      if(c) return Promise.resolve().then(function(){return parse(c.text,c.url)});
+      return fetch(url,{credentials:'same-origin',signal:ctl?ctl.signal:undefined,headers:{Accept:'text/html'}}).then(function(res){
+        var fin=res.url||url, ct=res.headers.get('content-type')||'';
+        if(!res.ok||ct.indexOf('html')<0||new URL(fin).origin!==location.origin) throw new Error('unexpected response');
+        return res.text().then(function(text){var r=parse(text,fin); cache[key]={text:text,url:fin}; return r});
+      });
+    }
+    var META='title,meta[name="description"],meta[name="robots"],link[rel="canonical"],meta[property^="og:"],'
+      +'meta[property^="article:"],meta[name^="twitter:"],script[type="application/ld+json"]';
+    function syncHead(doc){
+      var h=document.head, olds=[].slice.call(h.querySelectorAll(META)), at=olds[0]||null;
+      [].forEach.call(doc.head.querySelectorAll(META),function(n){h.insertBefore(document.importNode(n,true),at)});
+      olds.forEach(function(n){n.parentNode.removeChild(n)});
+      document.title=doc.title;
+    }
+    function syncHero(doc){
+      // a note's page uses its title as the h1 and the hero heading becomes a styled <p>; the index keeps the h1
+      var a=document.querySelector('.hero h1, .hero .hero-h1'), b=doc.querySelector('.hero h1, .hero .hero-h1');
+      if(a&&b&&a.outerHTML!==b.outerHTML) a.parentNode.replaceChild(document.importNode(b,true),a);
+    }
+    function syncSlider(doc){
+      var cur=null;
+      items.forEach(function(li){
+        var f=doc.querySelector('#fn-slider > li[data-entry="'+li.getAttribute('data-entry')+'"]');
+        var fb=f&&f.querySelector('.tl-btn'), b=li.querySelector('.tl-btn'), on=!!(f&&f.classList.contains('now'));
+        var ac=fb&&fb.getAttribute('aria-current');
+        li.classList.toggle('now',on);
+        if(ac) b.setAttribute('aria-current',ac); else b.removeAttribute('aria-current');
+        if(on) cur=li;
+      });
+      if(cur) home=cur;
+      reset();    // highlight the new note, close any preview; leaving the slider now returns to it
+      center();   // the slider box keeps its scroll unless the new note is outside it
+    }
+    function apply(r,push,t0){
+      var doc=r.doc, old=here, fin=strip(r.url);
+      if(push&&fin!==strip(here)){
+        // Back/Forward between swapped notes settle on the header (below), so the browser must not restore an
+        // old scroll position afterwards; set on this entry, inherited by the pushed one
+        if('scrollRestoration' in history) history.scrollRestoration='manual';
+        history.pushState({fieldNote:1},'',fin);
+      }
+      here=location.href;
+      rebase(doc.documentElement,r.url,here);          // fetched page (still inert): relative to the new address
+      rebase(document.documentElement,old,here);       // this document: same targets, written for the new address
+      var focused=main.contains(document.activeElement);
+      var nm=document.importNode(doc.getElementById('fn-main'),true);
+      main.parentNode.replaceChild(nm,main); main=nm;
+      syncHead(doc); syncHero(doc); syncSlider(doc);
+      var art=main.querySelector('.fn-read'), ttl=art&&art.querySelector('.fn-title');
+      live.textContent=ttl?ttl.textContent.trim():document.title;
+      if(focused&&art){art.setAttribute('tabindex','-1'); try{art.focus({preventScroll:true})}catch(e){}}
+      if(userAt<t0) toHead();
+    }
+    function go(url,push){
+      var t0=Date.now(), my=++seq;   // the latest request wins
+      if(ctl) ctl.abort();
+      ctl=window.AbortController?new AbortController():null;
+      if(push&&strip(url)===strip(here)){   // already showing this note: no fetch, no new history entry
+        ctl=null; reset(); if(userAt<t0) toHead(); return;
+      }
+      load(url).then(function(r){if(my===seq) apply(r,push,t0)},function(err){
+        if(my!==seq||(err&&err.name==='AbortError')) return;
+        if(push) location.assign(url); else location.reload();
+      });
+    }
+    document.addEventListener('click',function(e){
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+      var a=e.target.closest&&e.target.closest('#fn-slider a.tl-btn, #fn-main .fn-pn a');
+      if(!a||!a.hasAttribute('href')||a.hasAttribute('download')) return;
+      var tg=a.getAttribute('target'); if(tg&&tg!=='_self') return;
+      var url=new URL(a.href,location.href);
+      if(url.origin!==location.origin||url.hash) return;
+      e.preventDefault();
+      var li=a.closest('#fn-slider > li');
+      if(li){quiet=li; set(li,false);}   // mark the entry as selected while its article loads
+      go(url.href,true);
+    });
+    window.addEventListener('popstate',function(){
+      // rewrite this document's relative links for the address the browser has already switched to
+      rebase(document.documentElement,here,location.href);
+      var same=strip(location.href)===strip(here);
+      here=location.href;
+      if(!same) go(location.href,false);   // a different note (or the index): swap it in; a #hash change is left alone
+    });
   })();
 </script></body></html>

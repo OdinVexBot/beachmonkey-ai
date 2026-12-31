@@ -10,7 +10,9 @@ newest first) and every entry's article pane. From it this script writes
   sitemap.xml, robots.txt, 404.html
 
 The slider is the About page career timeline component (ol.timeline > li > .tl-btn with a <b>
-label, plus a .tl-pop preview); each entry is a link to /field-notes/<slug>/.
+label, plus a .tl-pop preview); each entry is a link to /field-notes/<slug>/. With JS, the slider script swaps
+in the selected note's article (#fn-main) without a page load and keeps the Field Notes header (#fn-head) at the
+top; without JS the links simply open the pages.
 
 Usage:  python tools/build_site.py [--og]
 Re-run it after editing tools/field-notes-source.html. Do not edit the generated field-notes pages.
@@ -74,7 +76,7 @@ HEAD_FN = FN[:FN.index("<style>")]  # head of /field-notes/ (title, description,
 STYLE_FN = re.search(r"<style>(.*?)</style>", FN, re.S).group(1)
 HEADER_FN = re.search(r'<header class="nav">.*?</header>', FN, re.S).group(0)
 HERO_FN = re.search(r'<section class="hero" id="top">.*?</section>', FN, re.S).group(0)
-SEC_HEAD_FN = re.search(r'<div class="sec-head">.*?</div>', FN, re.S).group(0)
+SEC_HEAD_FN = re.search(r'<div class="sec-head" id="fn-head">.*?</div>', FN, re.S).group(0)
 SCRIPT_FN = re.search(r"<script>.*?</script>", FN, re.S).group(0)
 FOOTER = re.search(r'<footer class="site-footer">.*?</footer>', FN, re.S).group(0)
 # the copyright line lives inside the blue contact section; there is no separate bottom strip

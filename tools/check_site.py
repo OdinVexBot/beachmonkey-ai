@@ -22,14 +22,21 @@ Static checks
   * every slider entry has its article page, OG image, feed item and sitemap entry
 Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP server)
   * console errors, failed requests (excluding /explore/), horizontal overflow at 1280 and 390
-  * Field Notes: click (1280), tap (390, touch) and Enter open the note's own page with that entry
-    active and its article shown; Back/Forward work; /field-notes/#<slug> is replaced by the note page
-    (Back skips it), unknown hashes stay; hover and keyboard focus open the preview as a fixed card
-    floating right of the entry (outside the rail's clip), inside the viewport for the first and last
-    entries, without moving the slider items; Escape/mouseleave close it; no pop-up on phone; vertical
-    timeline on phone; deep links and /field-notes/ load at scrollY 0 with the active entry visible
-    inside the slider box
-  * every custom scroll area (overflow auto/scroll) has the thin teal scrollbar (webkit + Firefox rules)
+  * Field Notes: click (1280), tap (390, touch) and Enter switch notes in place: three selections swap the
+    article, slider state and metadata without a reload (one history entry each, none for the current
+    note), the slider box keeps its scroll, the page settles with the Field Notes header at the top; the
+    article's Older link does the same and moves the slider box only if the note is outside it; Back and
+    Forward (to the index too) swap in place; rapid clicks: the latest wins; modified/middle/target/external
+    clicks are left alone; an unexpected response falls back to a normal load; without JS the links are
+    plain links; deep links and the /field-notes/#<slug> redirect (Back skips it) land with the header at
+    the top, other #anchors are respected, /field-notes/ (direct or from the main nav) stays at the top;
+    hover and keyboard focus open the preview as a fixed card floating right of the entry (outside the
+    rail's clip), inside the viewport for the first and last entries, without moving the slider items;
+    Escape/mouseleave close it; no pop-up on phone; vertical timeline on phone
+  * demo copy (/demo/: every link relative with explicit index.html): after switching notes, Older,
+    Back and Forward every link and asset resolves as on a fresh load of the new URL
+  * every custom scroll area (overflow auto/scroll) has the thin teal scrollbar with the purple track
+    line (webkit gradient + Firefox purple track); the painted slider scrollbar shows both
   * page-start spacing from 320 to 1440px: 28px (desktop) / 20px (<=600px) from the hero, or the nav
     on article pages and 404, to the first content; home content left edge matches the other pages;
     desktop home sidebar card starts level with the main column; home pillar cards are equal height
@@ -40,9 +47,11 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
 import functools
 import html
 import http.server
+import posixpath
 import re
 import sys
 import threading
+import time
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -368,6 +377,14 @@ def main():
                "addEventListener('pointerdown'", "addEventListener('focus'", "addEventListener('mouseleave'",
                "addEventListener('focusout'", "e.key==='Escape'", "(hover:hover) and (pointer:fine)",
                "classList.toggle('open',on&&open)", "setAttribute('aria-expanded'")
+    # keep the page in place: fetch + swap #fn-main, pushState/popstate, metadata, relative-link rebasing,
+    # latest request wins, fallback to a normal load, instant window.scrollTo to the header
+    fn_nav_need = ("history.pushState(", "addEventListener('popstate'", "new DOMParser()", "getElementById('fn-main')",
+                   "getElementById('fn-head')", "location.assign(url)", "ctl.abort()", "my===seq",
+                   "rebase(document.documentElement", "link[rel=\"canonical\"]", "meta[property^=\"og:\"]",
+                   "meta[name^=\"twitter:\"]", "application/ld+json", "meta[name=\"robots\"]",
+                   "behavior:'instant'", "e.metaKey||e.ctrlKey||e.shiftKey||e.altKey", "tg!=='_self'",
+                   "url.origin!==location.origin")
     fn_pages = [("/field-notes/", ROOT / "field-notes" / "index.html", order[0] if order else None)]
     fn_pages += [(f"/field-notes/{s}/", ROOT / "field-notes" / s / "index.html", s) for s in order]
     markup_bad, css_bad, js_bad, act_bad = [], [], [], []
@@ -399,33 +416,48 @@ def main():
             css_bad.append(f"{u}: preview is not a fixed floating card on wide screens")
         if "@media (max-width:900px){.fn-slider.timeline .tl-pop{display:none}}" not in style:
             css_bad.append(f"{u}: preview not hidden on phone/tablet")
-        sb_need = (".fn-rail::-webkit-scrollbar{width:6px", ".fn-rail::-webkit-scrollbar-track{background:transparent}",
+        sb_need = (".fn-rail::-webkit-scrollbar{width:6px",
+                   ".fn-rail::-webkit-scrollbar-track{background:linear-gradient(90deg,transparent calc(50% - 1px),"
+                   "rgba(155,132,255,.7) calc(50% - 1px),rgba(155,132,255,.7) calc(50% + 1px),transparent calc(50% + 1px))}",
                    ".fn-rail::-webkit-scrollbar-thumb{background:rgba(94,234,212,.45);border-radius:999px}",
-                   "@supports not selector(::-webkit-scrollbar){.fn-rail{scrollbar-width:thin;scrollbar-color:")
+                   "@supports not selector(::-webkit-scrollbar){.fn-rail{scrollbar-width:thin;"
+                   "scrollbar-color:rgba(94,234,212,.55) rgba(155,132,255,.16)}}")
         sb_miss = [k for k in sb_need if k not in style]
         if sb_miss:
-            css_bad.append(f"{u}: themed scrollbar rules missing {sb_miss}")
-        js = "".join(re.findall(r"<script>(.*?)</script>", t, re.S))
-        js_miss = [k for k in js_need if k not in js]
+            css_bad.append(f"{u}: themed scrollbar rules (teal thumb, centred purple track line) missing {sb_miss}")
+        if '<div class="sec-head" id="fn-head">' not in t or "#fn-head{scroll-margin-top:" not in style:
+            css_bad.append(f"{u}: Field Notes header has no #fn-head anchor with scroll-margin-top")
+        scripts = re.findall(r"<script>(.*?)</script>", t, re.S)
+        js = "".join(scripts)
+        js_miss = [k for k in js_need + fn_nav_need if k not in js]
         if js_miss:
             js_bad.append(f"{u}: script lacks {js_miss}")
-        if "scrollIntoView" in t or "window.scrollTo" in t or ".preventDefault()" in js:
-            js_bad.append(f"{u}: scrollIntoView / window.scrollTo / preventDefault in the page")
+        if "scrollIntoView" in t:
+            js_bad.append(f"{u}: scrollIntoView in the page")
+        slider_js = scripts[-1] if scripts else ""
+        if re.search(r"""['"]/[\w-]""", slider_js):
+            js_bad.append(f"{u}: root-absolute path in the slider script: "
+                          f"{re.findall(r'''['\"]/[\w-][^'\"]*''', slider_js)[:3]}")
     check("slider", f"slider markup is the career component on {len(fn_pages)} Field Notes pages "
           "(ol.timeline > li > a.tl-btn link with <b> label + .tl-pop)", not markup_bad, "\n".join(markup_bad))
     check("slider", f"career timeline CSS rules present verbatim ({len(career_rules)} rules, no left-floating card); "
           "fixed right-floating preview card, hidden on phone; thin teal scrollbar on the slider box",
           not css_bad, "\n".join(css_bad))
-    check("slider", "career interaction script (hover+scroll guard, focus, tap, mouseleave/focusout/Escape), no page scrolling",
+    check("slider", "career interaction script (hover+scroll guard, focus, tap, mouseleave/focusout/Escape) plus in-place "
+          "note switching (fetch/swap, pushState/popstate, metadata, relative rebasing, fallback); no scrollIntoView, "
+          "no root-absolute paths in the slider script",
           not js_bad, "\n".join(js_bad))
     sa_bad, n_sa = [], 0
     for f in html_files:
         st = "".join(re.findall(r"<style>(.*?)</style>", f.read_text(encoding="utf-8"), re.S))
         for sel in re.findall(r"(?:^|[}\s])([.#][\w-]+)\{[^}]*overflow(?:-[xy])?:(?:auto|scroll)", st):
             n_sa += 1
-            if f"{sel}::-webkit-scrollbar-thumb{{" not in st or f"{sel}{{scrollbar-width:thin;" not in st:
+            if (f"{sel}::-webkit-scrollbar-thumb{{" not in st or f"{sel}{{scrollbar-width:thin;" not in st
+                    or not re.search(re.escape(sel) + r"::-webkit-scrollbar-track\{background:linear-gradient\(90deg,[^}]*rgba\(155,132,255", st)
+                    or not re.search(re.escape(sel) + r"\{scrollbar-width:thin;scrollbar-color:\S+ rgba\(155,132,255,", st)):
                 sa_bad.append(f"{f.relative_to(ROOT).as_posix()}: {sel}")
-    check("slider", f"every custom scroll area has the thin themed scrollbar ({n_sa} in {len(html_files)} pages)",
+    check("slider", f"every custom scroll area has the thin themed scrollbar with the purple track line "
+          f"(webkit gradient, Firefox purple track) ({n_sa} in {len(html_files)} pages)",
           not sa_bad, "\n".join(sa_bad))
     check("slider", "each page's own entry is active (/field-notes/ = newest) with its article on the right",
           not act_bad, "\n".join(act_bad))
@@ -486,12 +518,61 @@ def main():
     return 0 if passed == len(results) else 1
 
 
+DELAY_PATHS = {}  # url path -> seconds the test server waits before answering (rapid-click check)
+
+
+def demo_html(text, page_path):
+    """Rewrite root-absolute href/src/srcset/url() to relative ones for a page served at page_path under /demo/."""
+    base_dir = page_path if page_path.endswith("/") else page_path.rsplit("/", 1)[0] + "/"
+
+    def rel(u):
+        if not u.startswith("/") or u.startswith("//"):
+            return u
+        p, _, frag = u.partition("#")
+        target = "/demo" + p + ("index.html" if p.endswith("/") else "")
+        r = posixpath.relpath(target, base_dir)
+        return r + ("#" + frag if frag else "")
+
+    def attr(m):
+        k, v = m.group(1), m.group(2)
+        if k == "srcset":
+            v = ", ".join(" ".join([rel(c.strip().split()[0])] + c.strip().split()[1:]) for c in v.split(","))
+        else:
+            v = rel(v)
+        return f'{k}="{v}"'
+    text = re.sub(r'\b(href|src|srcset)="([^"]*)"', attr, text)
+    return re.sub(r'url\("(/[^"]+)"\)', lambda m: f'url("{rel(m.group(1))}")', text)
+
+
 def browser_checks(urls):
     from playwright.sync_api import sync_playwright
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
+
+        def do_GET(self):
+            path = urlsplit(self.path).path
+            if path in DELAY_PATHS:
+                time.sleep(DELAY_PATHS[path])
+            if path.startswith("/demo/"):
+                # the demo copy: the same files, every root-absolute link made relative (with explicit index.html)
+                f = ROOT / unquote(path[len("/demo/"):])
+                if f.is_dir():
+                    f = f / "index.html"
+                if f.suffix == ".html" and f.exists():
+                    body = demo_html(f.read_text(encoding="utf-8"), path).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.path = self.path[len("/demo"):]
+            try:
+                return super().do_GET()
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                pass  # the page aborted the request (rapid-click check)
 
         def send_error(self, code, message=None, explain=None):
             # mimic GitHub Pages: serve /404.html for missing paths
@@ -545,6 +626,11 @@ def browser_checks(urls):
             check("browser", f"{width}px: horizontal overflow", not over, "\n".join(over))
             check("browser", f"{width}px: unknown nested URL gets styled 404", nf)
         layout_checks(br, base)
+        demo_checks(br, base)
+        br.close()
+        # scrollbars are hidden by Playwright's default headless flags: a second browser shows them
+        br = p.chromium.launch(executable_path=EDGE, headless=True, ignore_default_args=["--hide-scrollbars"])
+        scrollbar_checks(br, base)
         br.close()
     srv.shutdown()
 
@@ -584,6 +670,164 @@ FN_ANY_POP_VISIBLE_JS = """() => [...document.querySelectorAll('#fn-slider .tl-p
 })"""
 
 
+# where the Field Notes header's first text line should sit after a selection or deep link (px from the viewport top)
+HEAD_TOP_RANGE = (6, 24)
+HEAD_TOP_RANGE_PHONE = (4, 20)
+FN_SWAP_JS = """() => {
+  const q = s => [...document.querySelectorAll(s)];
+  const e = document.querySelector('#fn-head .eyebrow'), r = document.createRange();
+  r.selectNodeContents(e.firstChild);
+  const meta = {};
+  q('head meta[name], head meta[property]').forEach(m => {
+    const k = m.getAttribute('name') || m.getAttribute('property');
+    meta[k] = k in meta ? meta[k] + ' |DUPLICATE| ' + m.content : m.content;
+  });
+  const tl = document.getElementById('fn-slider'), rail = tl.parentElement, rr = rail.getBoundingClientRect();
+  const now = tl.querySelector('li.now'), nb = now && now.querySelector('.tl-btn').getBoundingClientRect();
+  const art = q('#fn-main .fn-read');
+  return {path: location.pathname, marker: !!window.__fnMarker, headTop: r.getClientRects()[0].top,
+          article: art[0] && art[0].dataset.entry, articles: art.length,
+          now: q('#fn-slider > li.now').map(l => l.dataset.entry), active: q('#fn-slider > li.active').map(l => l.dataset.entry),
+          open: q('#fn-slider > li.open').length, expanded: q('#fn-slider .tl-btn[aria-expanded="true"]').length,
+          current: q('#fn-slider .tl-btn[aria-current]').map(b => [b.closest('li').dataset.entry, b.getAttribute('aria-current')]),
+          title: document.title, titles: q('title').length, meta,
+          canonical: q('link[rel="canonical"]').map(l => l.getAttribute('href')),
+          heroH1: !!document.querySelector('.hero h1'), h1s: q('h1').length,
+          rail: rail.scrollTop, nowVisible: !!nb && nb.top >= rr.top - 1 && nb.bottom <= rr.bottom + 1};
+}"""
+# slider entries (not the current one) fully inside both the slider box and the viewport: [slug, x, y]
+FN_VISIBLE_JS = """() => {
+  const rail = document.querySelector('.fn-rail'), rr = rail.getBoundingClientRect(), vh = innerHeight;
+  return [...document.querySelectorAll('#fn-slider > li:not(.now)')].map(li => {
+    const b = li.querySelector('.tl-btn').getBoundingClientRect();
+    return [li.dataset.entry, b, Math.round(b.left + 40), Math.round(b.top + Math.min(b.height / 2, 18))];
+  }).filter(([s, b]) => b.top >= Math.max(rr.top, 0) + 2 && b.bottom <= Math.min(rr.bottom, vh) - 2)
+    .map(([s, b, x, y]) => [s, x, y]);
+}"""
+FN_IN_RAIL_JS = """(slug) => {
+  const rr = document.querySelector('.fn-rail').getBoundingClientRect();
+  const b = document.querySelector('#fn-slider > li[data-entry="' + slug + '"] .tl-btn').getBoundingClientRect();
+  return b.top >= rr.top - 1 && b.bottom <= rr.bottom + 1;
+}"""
+# dispatch clicks the script must leave alone; a window listener records whether the script took them over,
+# then cancels them so nothing navigates
+FN_MODIFIED_JS = """() => {
+  const a = document.querySelector('#fn-slider > li:not(.now) > a.tl-btn');
+  let took = null;
+  const spy = e => { took = e.defaultPrevented; e.preventDefault(); };
+  window.addEventListener('click', spy);
+  const fire = (init, setup, undo) => {
+    if (setup) setup(); took = null;
+    a.dispatchEvent(new MouseEvent('click', Object.assign({bubbles: true, cancelable: true, view: window}, init)));
+    if (undo) undo(); return took;
+  };
+  const href = a.getAttribute('href');
+  const out = {
+    ctrl: fire({ctrlKey: true}), meta: fire({metaKey: true}), shift: fire({shiftKey: true}), alt: fire({altKey: true}),
+    middle: fire({button: 1}),
+    blank: fire({}, () => a.setAttribute('target', '_blank'), () => a.removeAttribute('target')),
+    external: fire({}, () => a.setAttribute('href', 'https://example.com/'), () => a.setAttribute('href', href)),
+    download: fire({}, () => a.setAttribute('download', ''), () => a.removeAttribute('download')),
+  };
+  window.removeEventListener('click', spy);
+  return out;
+}"""
+# every href/src/srcset in the document, resolved, sorted: a swapped page must match a fresh load of its URL
+FN_URLS_JS = """() => {
+  const out = [];
+  document.querySelectorAll('[href],[src],[srcset]').forEach(e => {
+    for (const k of ['href', 'src']) if (e.hasAttribute(k)) out.push(e.tagName + ' ' + k + ' ' + new URL(e.getAttribute(k), document.baseURI).href);
+    if (e.hasAttribute('srcset')) e.getAttribute('srcset').split(',').forEach(c =>
+      out.push(e.tagName + ' srcset ' + new URL(c.trim().split(/\\s+/)[0], document.baseURI).href));
+  });
+  return out.sort();
+}"""
+
+
+def demo_checks(br, base):
+    """The demo copy (every link relative, index and notes at different depths, explicit index.html): switching
+    notes, the Older link, Back and Forward keep every link and asset resolving as on a fresh load of that URL."""
+    for width in (1280, 390):
+        touch = width <= 600
+        ctx = br.new_context(viewport={"width": width, "height": 900}, has_touch=touch, is_mobile=touch)
+        page = ctx.new_page()
+        fails, errs, bad = [], [], []
+        page.on("response", lambda r: r.status >= 400 and fails.append(f"{r.url} HTTP {r.status}"))
+        page.on("requestfailed", lambda r: "/explore/" not in r.url and fails.append(f"{r.url} ({r.failure})"))
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        idx = "/demo/field-notes/index.html"
+        page.goto(base + idx, wait_until="networkidle")
+        page.evaluate("window.__fnMarker = 1")
+
+        def compare(label, path, slug):
+            page.wait_for_function("([p, s]) => location.pathname === p && document.querySelector('#fn-main .fn-read')"
+                                   " && document.querySelector('#fn-main .fn-read').dataset.entry === s", arg=[path, slug])
+            page.wait_for_timeout(300)
+            got = page.evaluate(FN_URLS_JS)
+            marker = page.evaluate("!!window.__fnMarker")
+            fresh = ctx.new_page()
+            fresh.goto(base + path, wait_until="networkidle")
+            want = fresh.evaluate(FN_URLS_JS)
+            fresh.close()
+            if not marker:
+                bad.append(f"{label}: full page reload")
+            if got != want:
+                diff = sorted(set(got) ^ set(want))[:6]
+                bad.append(f"{label} ({path}): {len(set(got) ^ set(want))} resolved URLs differ from a fresh load: {diff}")
+
+        steps = [("wodin", "click"), ("ruin", "click")]
+        for slug, _ in steps:
+            page.locator(f'#fn-slider > li[data-entry="{slug}"] > a.tl-btn').dispatch_event("click")
+            compare(f"select {slug}", f"/demo/field-notes/{slug}/index.html", slug)
+        page.locator("#fn-main .fn-pn a.pn-older").dispatch_event("click")
+        compare("Older link", "/demo/field-notes/deepr/index.html", "deepr")
+        page.go_back(); compare("Back", "/demo/field-notes/ruin/index.html", "ruin")
+        page.go_back(); compare("Back", "/demo/field-notes/wodin/index.html", "wodin")
+        page.go_back(); compare("Back to the index", idx, "progress-not-peaks")
+        page.go_forward(); compare("Forward", "/demo/field-notes/wodin/index.html", "wodin")
+        hero = page.evaluate("document.querySelector('.hero-img').currentSrc")
+        if not hero.endswith("/demo/assets/hero-1920.webp") and not hero.endswith("/demo/assets/hero-mobile.webp"):
+            bad.append(f"hero image resolves to {hero}")
+        ctx.close()
+        check("demo", f"{width}px: relative-link demo copy: switching notes, Older, Back/Forward keep every link and "
+              "asset resolving as a fresh load (no reloads, no failed requests)", not bad and not fails and not errs,
+              "\n".join(bad + fails + errs))
+
+
+def scrollbar_checks(br, base):
+    """The slider box's scrollbar, as painted: teal thumb, thin purple line centred in the track below it."""
+    import base64
+    ctx = br.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
+    page = ctx.new_page()
+    page.goto(base + "/field-notes/wodin/", wait_until="networkidle")
+    page.evaluate("document.querySelector('.fn-rail').scrollTop = 0")
+    page.wait_for_timeout(200)
+    g = page.evaluate("""() => { const r = document.querySelector('.fn-rail'), b = r.getBoundingClientRect();
+      const sb = r.offsetWidth - r.clientLeft * 2 - r.clientWidth;
+      const thumb = r.clientHeight * r.clientHeight / r.scrollHeight;
+      return {x: Math.round(b.right - sb), w: sb, top: Math.round(b.top), bottom: Math.round(Math.min(b.bottom, innerHeight)),
+              thumb: Math.round(thumb)}; }""")
+    res = {"bar": g}
+    ok = g["w"] == 6 and g["bottom"] - g["top"] > g["thumb"] + 40
+    if ok:
+        shot = page.screenshot(clip={"x": g["x"], "y": g["top"], "width": g["w"], "height": g["bottom"] - g["top"]})
+        rows = page.evaluate("""async ([src, ys]) => {
+          const img = new Image(); img.src = src; await img.decode();
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+          return ys.map(y => [...Array(img.width).keys()].map(i => [...x.getImageData(i, y, 1, 1).data.slice(0, 3)]));
+        }""", ["data:image/png;base64," + base64.b64encode(shot).decode(), [g["thumb"] // 2, g["bottom"] - g["top"] - 20]])
+        thumb_row, track_row = rows
+        res.update(thumb=thumb_row, track=track_row)
+        purple = lambda p: p[2] > 120 and p[0] > 70 and p[2] > p[1] + 40 and p[0] > p[1]
+        dark = lambda p: max(p) < 70
+        teal = lambda p: p[1] > p[0] + 40 and p[2] > p[0] + 30
+        ok = (purple(track_row[2]) and purple(track_row[3]) and dark(track_row[0]) and dark(track_row[5])
+              and all(teal(p) for p in thumb_row[1:5]))
+    ctx.close()
+    check("scrollbar", "slider box scrollbar as painted: 6px, teal thumb, thin purple line centred in the track", ok, str(res))
+
+
 def pop_ok(p):
     """Floating card: fixed, visible, right of its entry (past the rail's clip edge), inside the viewport."""
     return (p["open"] and p["visible"] and p["position"] == "fixed" and p["h"] > 20
@@ -615,19 +859,163 @@ def fn_browser_checks(br, base, width):
         page.evaluate("document.fonts.ready.then(() => true)")
         page.wait_for_timeout(300)
 
-    # select with click (mouse) or tap (touch) -> the note's own page, then Back / Forward
+    lo, hi = HEAD_TOP_RANGE_PHONE if touch else HEAD_TOP_RANGE
+    act = "tap" if touch else "click"
+
+    def wait_note(slug, path):
+        page.wait_for_function("([s, p]) => location.pathname === p && document.querySelector('#fn-main .fn-read')"
+                               " && document.querySelector('#fn-main .fn-read').dataset.entry === s"
+                               " && document.querySelector('#fn-slider li.now').dataset.entry === s", arg=[slug, path])
+        page.wait_for_timeout(150)
+
+    def note_ok(slug, path, rail_top=None):
+        """Swapped page matches the note's own file: article, slider state, metadata, hero heading, header at top."""
+        s = page.evaluate(FN_SWAP_JS)
+        f = ROOT / path.lstrip("/") / "index.html"
+        fp = Page(); fp.feed(f.read_text(encoding="utf-8"))
+        want_canon = [l.get("href") for l in fp.links if l.get("rel") == "canonical"]
+        own = path != "/field-notes/"
+        probs = []
+        if not s["marker"]: probs.append("full page reload")
+        if s["path"] != path or s["article"] != slug or s["articles"] != 1: probs.append("article/path")
+        if s["now"] != [slug] or s["active"] != [slug] or s["open"] or s["expanded"]:
+            probs.append("slider now/active/open")
+        if s["current"] != [[slug, "page" if own else "true"]]: probs.append(f"aria-current {s['current']}")
+        if s["title"].strip() != fp.title.strip() or s["titles"] != 1: probs.append("title")
+        if s["meta"] != fp.meta: probs.append("meta differs: " + ", ".join(
+            sorted(k for k in set(s["meta"]) | set(fp.meta) if s["meta"].get(k) != fp.meta.get(k))))
+        if s["canonical"] != want_canon: probs.append(f"canonical {s['canonical']}")
+        if s["heroH1"] != (not own) or s["h1s"] != 1: probs.append("hero heading / single h1")
+        if not lo <= s["headTop"] <= hi: probs.append(f"header text top {s['headTop']} not in {lo}-{hi}")
+        if not s["nowVisible"]: probs.append("current entry not visible in the slider box")
+        if rail_top is not None and abs(s["rail"] - rail_top) > 1: probs.append(f"slider scroll {s['rail']} != {rail_top}")
+        return probs, s
+
+    # select three notes with click (mouse) or tap (touch): no reload, article + metadata swapped, the slider keeps
+    # its own scroll, the page settles with the Field Notes header at the top
     page.goto(base + "/field-notes/", wait_until="networkidle")
-    btn = page.locator('#fn-slider > li[data-entry="wodin"] > a.tl-btn')
-    btn.tap() if touch else btn.click()
-    page.wait_for_url("**/field-notes/wodin/", wait_until="networkidle")
-    s1 = state()
-    page.go_back(wait_until="networkidle"); s2 = state()
-    page.go_forward(wait_until="networkidle"); s3 = state()
-    ok = (s1["path"] == "/field-notes/wodin/" and s1["active"] == s1["now"] == s1["article"] == "wodin"
-          and s2["path"] == "/field-notes/" and s2["active"] == s2["article"] == "progress-not-peaks"
-          and s3["path"] == "/field-notes/wodin/" and s3["article"] == "wodin")
-    check("fn-browser", f"{g} {'tap' if touch else 'click'} opens /field-notes/wodin/ with wodin active; Back/Forward work",
-          ok, f"{s1}\n{s2}\n{s3}")
+    settle()
+    page.evaluate("window.__fnMarker = 1")
+    hl0 = page.evaluate("history.length")
+    rail0 = page.evaluate("(() => { const r = document.querySelector('.fn-rail');"
+                          " r.scrollTop = Math.min(150, r.scrollHeight - r.clientHeight); return r.scrollTop })()")
+    # the slider box near the top of the viewport, the header above it (out of view): not at the top yet
+    page.evaluate("window.scrollTo(0, document.querySelector('.fn-rail').getBoundingClientRect().top + scrollY - 120)")
+    page.wait_for_timeout(200)
+    sel_bad, picked = [], []
+    for _ in range(3):
+        cand = page.evaluate(FN_VISIBLE_JS)
+        cand = [c for c in cand if c[0] not in picked]
+        if not cand:
+            sel_bad.append("no visible slider entry to select"); break
+        slug, x, y = cand[0]
+        picked.append(slug)
+        page.touchscreen.tap(x, y) if touch else page.mouse.click(x, y)
+        wait_note(slug, f"/field-notes/{slug}/")
+        probs, s = note_ok(slug, f"/field-notes/{slug}/", rail0)
+        if probs:
+            sel_bad.append(f"{slug}: {probs} {s}")
+    hl3 = page.evaluate("history.length")
+    if hl3 != hl0 + len(picked):
+        sel_bad.append(f"history.length {hl0} -> {hl3} after {len(picked)} selections")
+    check("fn-browser", f"{g} {act} on three notes ({', '.join(picked)}) swaps article and metadata without a reload, "
+          "one history entry each, slider scroll kept, Field Notes header at the top", not sel_bad, "\n".join(sel_bad))
+
+    # selecting the note already shown: no new history entry
+    cur = picked[-1] if picked else "wodin"
+    page.locator(f'#fn-slider > li[data-entry="{cur}"] > a.tl-btn').click()
+    page.wait_for_timeout(400)
+    dup = page.evaluate("[history.length, location.pathname, !!window.__fnMarker]")
+    check("fn-browser", f"{g} selecting the current note again adds no history entry",
+          dup == [hl3, f"/field-notes/{cur}/", True], f"{dup} (history was {hl3})")
+
+    # the article's Older link: swapped in place too; the slider box moves only if the new note is outside it
+    order = page.evaluate("[...document.querySelectorAll('#fn-slider > li')].map(li => li.dataset.entry)")
+    nxt = order[order.index(cur) + 1] if cur in order and order.index(cur) + 1 < len(order) else None
+    pn_bad = []
+    if nxt:
+        was_inside = page.evaluate(FN_IN_RAIL_JS, nxt)
+        rail_b = page.evaluate("document.querySelector('.fn-rail').scrollTop")
+        page.locator("#fn-main .fn-pn a.pn-older").click()
+        wait_note(nxt, f"/field-notes/{nxt}/")
+        probs, s = note_ok(nxt, f"/field-notes/{nxt}/", rail_b if was_inside else None)
+        if not was_inside and s["rail"] == rail_b:
+            probs.append("new note was outside the slider box but the box did not scroll")
+        if page.evaluate("window.scrollX") != 0:
+            probs.append("page scrolled sideways")
+        if probs:
+            pn_bad.append(f"{nxt}: {probs} {s}")
+    else:
+        pn_bad.append(f"no older note after {cur}")
+    check("fn-browser", f"{g} the article's Older link swaps in place; the slider box scrolls only when the new note "
+          "is outside it", not pn_bad, "\n".join(pn_bad))
+
+    # Back through every selection to the index, then Forward: swapped in place, header at the top each time
+    hist_bad = []
+    for slug in list(reversed(picked)):
+        page.go_back()
+        wait_note(slug, f"/field-notes/{slug}/")
+        probs, s = note_ok(slug, f"/field-notes/{slug}/")
+        if probs: hist_bad.append(f"Back to {slug}: {probs}")
+    page.go_back()
+    wait_note(order[0], "/field-notes/")
+    probs, s = note_ok(order[0], "/field-notes/")
+    if probs: hist_bad.append(f"Back to /field-notes/: {probs} {s}")
+    if picked:
+        page.go_forward()
+        wait_note(picked[0], f"/field-notes/{picked[0]}/")
+        probs, s = note_ok(picked[0], f"/field-notes/{picked[0]}/")
+        if probs: hist_bad.append(f"Forward to {picked[0]}: {probs}")
+    check("fn-browser", f"{g} Back/Forward swap the notes and the index in place with metadata, header at the top",
+          not hist_bad, "\n".join(hist_bad))
+
+    # rapid selections: the latest wins even when an earlier response arrives later; one history entry
+    page.goto(base + "/field-notes/", wait_until="networkidle")
+    page.evaluate("window.__fnMarker = 1")
+    hl0 = page.evaluate("history.length")
+    slow, fast = "kitchen-dashboard", "first-flock"
+    DELAY_PATHS[f"/field-notes/{slow}/"] = 1.0
+    try:
+        page.evaluate("""([a, b]) => {
+          document.querySelector('#fn-slider > li[data-entry="' + a + '"] > a.tl-btn').click();
+          setTimeout(() => document.querySelector('#fn-slider > li[data-entry="' + b + '"] > a.tl-btn').click(), 50);
+        }""", [slow, fast])
+        wait_note(fast, f"/field-notes/{fast}/")
+        page.wait_for_timeout(1500)
+    finally:
+        DELAY_PATHS.clear()
+    probs, s = note_ok(fast, f"/field-notes/{fast}/")
+    hl1 = page.evaluate("history.length")
+    if hl1 != hl0 + 1:
+        probs.append(f"history.length {hl0} -> {hl1}")
+    check("fn-browser", f"{g} rapid selections: the latest wins (slow earlier response ignored), one history entry",
+          not probs, f"{probs} {s}")
+
+    # modified clicks, middle clicks, target links, other sites' links and downloads are left to the browser
+    mod = page.evaluate(FN_MODIFIED_JS)
+    check("fn-browser", f"{g} modified/middle clicks, target=_blank, external and download links are not intercepted; "
+          "a plain click is", mod == {"ctrl": False, "meta": False, "shift": False, "alt": False, "middle": False,
+                                       "blank": False, "external": False, "download": False}, str(mod))
+
+    # an unexpected response falls back to a normal page load of that note
+    fb_calls = []
+
+    def fb_route(route):
+        fb_calls.append(route.request.resource_type)
+        if len(fb_calls) == 1:
+            route.fulfill(status=200, content_type="text/plain", body="not a page")
+        else:
+            route.continue_()
+    page.goto(base + "/field-notes/", wait_until="networkidle")
+    page.evaluate("window.__fnMarker = 1")
+    page.route("**/field-notes/ruin/", fb_route)
+    page.locator('#fn-slider > li[data-entry="ruin"] > a.tl-btn').dispatch_event("click")
+    page.wait_for_url("**/field-notes/ruin/", wait_until="networkidle")
+    page.wait_for_function("!window.__fnMarker && document.querySelector('.fn-read') "
+                           "&& document.querySelector('.fn-read').dataset.entry === 'ruin'")
+    page.unroute("**/field-notes/ruin/")
+    check("fn-browser", f"{g} an unexpected response falls back to a normal page load", len(fb_calls) == 2
+          and fb_calls[0] == "fetch" and fb_calls[1] == "document", str(fb_calls))
 
     if not touch:
         # keyboard: focus opens the preview, Enter opens the note page
@@ -714,20 +1102,59 @@ def fn_browser_checks(br, base, width):
     check("fn-browser", f"{g} /field-notes/#wodin is replaced by /field-notes/wodin/ (Back skips it); unknown hash stays",
           ok, f"{r1}\n{r2}\n{r3}")
 
-    # no page jump on load; the current entry is visible inside the slider box
+    # direct loads: /field-notes/ stays at the top; note pages (and the old #slug redirect) land with the Field Notes
+    # header at the top; another in-page anchor in the URL is respected; the current entry is visible in the slider
     bad = []
     for u, want in (("/field-notes/", "progress-not-peaks"), ("/field-notes/wodin/", "wodin"),
-                    ("/field-notes/dramatic-pause/", "dramatic-pause")):
+                    ("/field-notes/dramatic-pause/", "dramatic-pause"), ("/field-notes/#ruin", "ruin"),
+                    ("/field-notes/wodin/#contact", "wodin")):
         p2 = ctx.new_page()
         p2.goto(base + u, wait_until="networkidle")
+        if "#ruin" in u:
+            p2.wait_for_url("**/field-notes/ruin/", wait_until="networkidle")
         p2.evaluate("document.fonts.ready.then(() => true)")
         p2.wait_for_timeout(400)
         s = p2.evaluate(FN_STATE_JS)
-        if s["scrollY"] != 0 or s["now"] != want or s["article"] != want or not s["nowVisible"]:
+        sw = p2.evaluate(FN_SWAP_JS)
+        if s["now"] != want or s["article"] != want or not s["nowVisible"]:
             bad.append(f"{u}: {s}")
+        elif u == "/field-notes/" and s["scrollY"] != 0:
+            bad.append(f"{u}: index not at the top, scrollY {s['scrollY']}")
+        elif u.endswith("#contact"):
+            c = p2.evaluate("[document.getElementById('contact').getBoundingClientRect().top, scrollY,"
+                            " document.documentElement.scrollHeight - innerHeight]")
+            if not (abs(c[0]) <= 2 or c[1] >= c[2] - 2) or lo <= sw["headTop"] <= hi:
+                bad.append(f"{u}: #contact not respected {c}, header top {sw['headTop']}")
+        elif u != "/field-notes/" and not lo <= sw["headTop"] <= hi:
+            bad.append(f"{u}: header text top {sw['headTop']} not in {lo}-{hi}")
         p2.close()
-    check("fn-browser", f"{g} /field-notes/ and note pages load at scrollY 0 with the current entry visible in the slider",
-          not bad, "\n".join(bad))
+    # the main navigation's Field Notes link from a note page opens the index at the top
+    p2 = ctx.new_page()
+    p2.goto(base + "/field-notes/wodin/", wait_until="networkidle")
+    p2.locator('nav.navlinks a[href="/field-notes/"]').click()
+    p2.wait_for_url("**/field-notes/", wait_until="networkidle")
+    p2.wait_for_timeout(400)
+    ny = p2.evaluate("scrollY")
+    if ny != 0:
+        bad.append(f"main nav -> /field-notes/: scrollY {ny}")
+    p2.close()
+    check("fn-browser", f"{g} deep links and the #slug redirect land with the Field Notes header at the top; "
+          "/field-notes/ (direct or from the main nav) stays at the top; other #anchors respected", not bad, "\n".join(bad))
+
+    # without JavaScript the slider entries are plain links to the note pages
+    nctx = br.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False, has_touch=touch,
+                          is_mobile=touch)
+    np_ = nctx.new_page()
+    np_.goto(base + "/field-notes/", wait_until="networkidle")
+    np_.locator('#fn-slider > li[data-entry="deepr"] > a.tl-btn').click()
+    np_.wait_for_url("**/field-notes/deepr/", wait_until="networkidle")
+    nojs_art = np_.locator("#fn-main .fn-read").get_attribute("data-entry")
+    np_.locator("#fn-main .fn-pn a.pn-older").click()
+    np_.wait_for_load_state("networkidle")
+    nojs_next = np_.url
+    nctx.close()
+    check("fn-browser", f"{g} without JavaScript the slider and Older links are real links to the note pages",
+          nojs_art == "deepr" and nojs_next.endswith("/field-notes/first-flock/"), f"{nojs_art} {nojs_next}")
 
     page.goto(base + "/field-notes/", wait_until="networkidle")
     check("fn-browser", f"{g} slider is a vertical timeline with the line and dots", page.evaluate(FN_VERTICAL_JS))
