@@ -34,7 +34,9 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
     rail's clip), inside the viewport for the first and last entries, without moving the slider items;
     Escape/mouseleave close it; no pop-up on phone; vertical timeline on phone
   * demo copy (/demo/: every link relative with explicit index.html): after switching notes, Older,
-    Back and Forward every link and asset resolves as on a fresh load of the new URL
+    Back and Forward every link and asset resolves as on a fresh load of the new URL; no asset is requested
+    outside /demo/assets/ and no image source resolves outside it at the moment the address changes (Edge,
+    plus WebKit when Playwright's WebKit is installed)
   * every custom scroll area (overflow auto/scroll) has the thin teal scrollbar with the purple track
     line (webkit gradient + Firefox purple track); the painted slider scrollbar shows both
   * page-start spacing from 320 to 1440px: 28px (desktop) / 20px (<=600px) from the hero, or the nav
@@ -377,11 +379,11 @@ def main():
                "addEventListener('pointerdown'", "addEventListener('focus'", "addEventListener('mouseleave'",
                "addEventListener('focusout'", "e.key==='Escape'", "(hover:hover) and (pointer:fine)",
                "classList.toggle('open',on&&open)", "setAttribute('aria-expanded'")
-    # keep the page in place: fetch + swap #fn-main, pushState/popstate, metadata, relative-link rebasing,
+    # keep the page in place: fetch + swap #fn-main, pushState/popstate, metadata, relative links made root-relative,
     # latest request wins, fallback to a normal load, instant window.scrollTo to the header
     fn_nav_need = ("history.pushState(", "addEventListener('popstate'", "new DOMParser()", "getElementById('fn-main')",
                    "getElementById('fn-head')", "location.assign(url)", "ctl.abort()", "my===seq",
-                   "rebase(document.documentElement", "link[rel=\"canonical\"]", "meta[property^=\"og:\"]",
+                   "rootify(document.documentElement,", "rootify(doc.documentElement,r.url)", "link[rel=\"canonical\"]", "meta[property^=\"og:\"]",
                    "meta[name^=\"twitter:\"]", "application/ld+json", "meta[name=\"robots\"]",
                    "behavior:'instant'", "e.metaKey||e.ctrlKey||e.shiftKey||e.altKey", "tg!=='_self'",
                    "url.origin!==location.origin")
@@ -444,7 +446,7 @@ def main():
           "fixed right-floating preview card, hidden on phone; thin teal scrollbar on the slider box",
           not css_bad, "\n".join(css_bad))
     check("slider", "career interaction script (hover+scroll guard, focus, tap, mouseleave/focusout/Escape) plus in-place "
-          "note switching (fetch/swap, pushState/popstate, metadata, relative rebasing, fallback); no scrollIntoView, "
+          "note switching (fetch/swap, pushState/popstate, metadata, root-relative links, fallback); no scrollIntoView, "
           "no root-absolute paths in the slider script",
           not js_bad, "\n".join(js_bad))
     sa_bad, n_sa = [], 0
@@ -627,6 +629,7 @@ def browser_checks(urls):
             check("browser", f"{width}px: unknown nested URL gets styled 404", nf)
         layout_checks(br, base)
         demo_checks(br, base)
+        demo_asset_checks(p, br, base)
         br.close()
         # scrollbars are hidden by Playwright's default headless flags: a second browser shows them
         br = p.chromium.launch(executable_path=EDGE, headless=True, ignore_default_args=["--hide-scrollbars"])
@@ -792,6 +795,76 @@ def demo_checks(br, base):
         check("demo", f"{width}px: relative-link demo copy: switching notes, Older, Back/Forward keep every link and "
               "asset resolving as a fresh load (no reloads, no failed requests)", not bad and not fails and not errs,
               "\n".join(bad + fails + errs))
+
+
+# Installed before the page's scripts: the moment the address changes (pushState, or Back/Forward before the
+# page's own popstate listener runs), record what every image/source/link attribute resolves to against the new
+# address. WebKit re-resolves image sources right then, so any asset outside the assets directory here is a
+# request WebKit would make; other engines don't, so this catches it in any browser.
+FN_ASSET_SPY_JS = """(() => {
+  const seen = window.__fnResolved = [];
+  const snap = (why) => document.querySelectorAll('[src],[srcset],[href],[poster]').forEach(e => {
+    const vals = [];
+    for (const k of ['src', 'href', 'poster']) if (e.hasAttribute(k)) vals.push(e.getAttribute(k));
+    if (e.hasAttribute('srcset')) e.getAttribute('srcset').split(',').forEach(c => vals.push(c.trim().split(/\\s+/)[0]));
+    vals.forEach(v => { try { seen.push(why + ' ' + e.tagName + ' ' + new URL(v, location.href).pathname); } catch (x) {} });
+  });
+  const push = history.pushState;
+  history.pushState = function () { const r = push.apply(this, arguments); snap('pushState'); return r; };
+  window.addEventListener('popstate', () => snap('popstate'));
+})();"""
+
+
+def demo_asset_checks(p, br, base):
+    """Relative-link demo copy: switching notes, the Older link, Back and Forward request no asset outside
+    /demo/assets/, and no image or source points outside it at the moment the address changes."""
+    engines = [("Edge", br)]
+    try:
+        engines.append(("WebKit", p.webkit.launch(headless=True)))
+    except Exception:
+        pass  # WebKit not installed: the spy below still catches what WebKit would request
+    for name, b in engines:
+        ctx = b.new_context(viewport={"width": 1280, "height": 900})
+        ctx.add_init_script(FN_ASSET_SPY_JS)
+        page = ctx.new_page()
+        reqs, bad = [], []
+        page.on("request", lambda r: reqs.append(urlsplit(r.url).path))
+        idx = "/demo/field-notes/index.html"
+        page.goto(base + idx, wait_until="networkidle")
+
+        def wait(path, slug):
+            page.wait_for_function("([p, s]) => location.pathname === p && document.querySelector('#fn-main .fn-read')"
+                                   " && document.querySelector('#fn-main .fn-read').dataset.entry === s", arg=[path, slug])
+            page.wait_for_load_state("networkidle")
+
+        for slug in ("wodin", "ruin"):
+            page.locator(f'#fn-slider > li[data-entry="{slug}"] > a.tl-btn').click()
+            wait(f"/demo/field-notes/{slug}/index.html", slug)
+        page.locator("#fn-main .fn-pn a.pn-older").click()
+        wait("/demo/field-notes/deepr/index.html", "deepr")
+        page.go_back(); wait("/demo/field-notes/ruin/index.html", "ruin")
+        page.go_back(); wait("/demo/field-notes/wodin/index.html", "wodin")
+        page.go_back(); wait(idx, "progress-not-peaks")
+        page.go_forward(); wait("/demo/field-notes/wodin/index.html", "wodin")
+        page.go_forward(); wait("/demo/field-notes/ruin/index.html", "ruin")
+        resolved = page.evaluate("window.__fnResolved")
+        hero = urlsplit(page.evaluate("document.querySelector('.hero-img').currentSrc")).path
+        ctx.close()
+        if name != "Edge":
+            b.close()
+        stray = sorted({u for u in reqs if "/assets/" in u and not u.startswith("/demo/assets/")})
+        if stray:
+            bad.append(f"requested outside /demo/assets/: {stray[:6]}")
+        moments = sorted({r for r in resolved if "/assets/" in r.split(" ", 2)[2]
+                          and not r.split(" ", 2)[2].startswith("/demo/assets/")})
+        if moments:
+            bad.append(f"resolved outside /demo/assets/ as the address changed: {moments[:6]}")
+        if not resolved:
+            bad.append("no address changes were recorded")
+        if hero not in ("/demo/assets/hero-1920.webp", "/demo/assets/hero-mobile.webp"):
+            bad.append(f"hero image is {hero}")
+        check("demo", f"1280px {name}: relative-link demo copy: switching notes, Older, Back/Forward request no asset "
+              "outside /demo/assets/ and no source points elsewhere as the address changes", not bad, "\n".join(bad))
 
 
 def scrollbar_checks(br, base):

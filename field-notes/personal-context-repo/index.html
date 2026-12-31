@@ -692,53 +692,46 @@ section.block.a3-first{padding-top:28px}
     // works on a copy where every link is relative and the index and note pages sit at different depths.
     var main=document.getElementById('fn-main'), head=document.getElementById('fn-head');
     if(!main||!window.fetch||!window.DOMParser||!window.URL||!history.pushState) return;
-    var here=location.href;   // the address every relative link in this document is currently written against
+    var here=location.href;   // the address of the note shown now (tells a new note from a #hash change)
     var seq=0, ctl=null, cache={}, userAt=0, setY=null;
     var live=document.createElement('p'); live.className='sr-only'; live.setAttribute('aria-live','polite');
     document.body.appendChild(live);
     function strip(u){var x=new URL(u,location.href); x.hash=''; return x.href}
 
-    // relative links: rewrite them for a new document address, so they keep pointing at the same files
+    // relative links: rewritten as root-relative paths (taken from the URL each one resolves to) while the address
+    // still matches the page they were written for - this document now, a fetched page before it is used. The
+    // address can then change (pushState, Back/Forward) without any link or image source pointing elsewhere, even
+    // for a moment: WebKit re-resolves image sources as soon as the address changes.
     var ABS=/^(?:[a-z][a-z0-9+.\-]*:|\/|#)/i;   // scheme:, /root, //host and #hash are left alone
-    function relTo(u,base){
-      if(u.protocol!==base.protocol||u.host!==base.host) return u.href;
-      var a=u.pathname.split('/'), b=base.pathname.split('/'), i=0, out=[];
-      b.pop();   // the base's own file name (empty for a directory URL)
-      while(i<b.length&&i<a.length-1&&a[i]===b[i]) i++;
-      for(var k=i;k<b.length;k++) out.push('..');
-      var r=out.concat(a.slice(i)).join('/');
-      if(!r||/^[^\/]*:/.test(r)) r='./'+r;
-      return r+u.search+u.hash;
-    }
-    function fix(v,from,to){
+    function fix(v,base){
       var t=v.trim();
       if(!t||ABS.test(t)) return v;
-      try{return relTo(new URL(t,from),new URL(to))}catch(e){return v}
+      try{var u=new URL(t,base); return u.origin===location.origin?u.pathname+u.search+u.hash:u.href}catch(e){return v}
     }
-    function fixSet(v,from,to){
+    function fixSet(v,base){
       var changed=false, out=v.split(',').map(function(c){
         var m=c.trim().match(/^(\S+)(\s[\s\S]*)?$/); if(!m) return c;
-        var n=fix(m[1],from,to); if(n!==m[1]) changed=true;
+        var n=fix(m[1],base); if(n!==m[1]) changed=true;
         return n+(m[2]||'');
       });
       return changed?out.join(', '):v;
     }
-    function fixCss(v,from,to){
-      return v.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(all,q,u){var n=fix(u,from,to); return n===u?all:all.replace(u,n)});
+    function fixCss(v,base){
+      return v.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,function(all,q,u){var n=fix(u,base); return n===u?all:all.replace(u,n)});
     }
     // <style> sheets are left as they are: browsers resolve their url()s once, when the sheet is parsed
-    function rebase(root,from,to){
-      if(strip(from)===strip(to)) return;
+    function rootify(root,base){
       [root].concat([].slice.call(root.querySelectorAll('[href],[src],[srcset],[poster],[action],[style]'))).forEach(function(el){
         if(!el.getAttribute) return;
         ['href','src','poster','action'].forEach(function(k){
           var v=el.getAttribute(k); if(v===null) return;
-          var n=fix(v,from,to); if(n!==v) el.setAttribute(k,n);
+          var n=fix(v,base); if(n!==v) el.setAttribute(k,n);
         });
-        var s=el.getAttribute('srcset'); if(s!==null){var ns=fixSet(s,from,to); if(ns!==s) el.setAttribute('srcset',ns);}
-        var st=el.getAttribute('style'); if(st){var nc=fixCss(st,from,to); if(nc!==st) el.setAttribute('style',nc);}
+        var s=el.getAttribute('srcset'); if(s!==null){var ns=fixSet(s,base); if(ns!==s) el.setAttribute('srcset',ns);}
+        var st=el.getAttribute('style'); if(st){var nc=fixCss(st,base); if(nc!==st) el.setAttribute('style',nc);}
       });
     }
+    rootify(document.documentElement,document.baseURI);   // same targets, so nothing is requested anew
 
     // settle with the Field Notes header at the top: the top of its first text line, a small margin above,
     // below the nav if the nav is fixed or sticky. Only window.scrollTo, instant: the element scroll-into-view API made iOS jump.
@@ -839,7 +832,8 @@ section.block.a3-first{padding-top:28px}
       center();   // the slider box keeps its scroll unless the new note is outside it
     }
     function apply(r,push,t0){
-      var doc=r.doc, old=here, fin=strip(r.url);
+      var doc=r.doc, fin=strip(r.url);
+      rootify(doc.documentElement,r.url);   // fetched page (still inert): root-relative before the address changes
       if(push&&fin!==strip(here)){
         // Back/Forward between swapped notes settle on the header (below), so the browser must not restore an
         // old scroll position afterwards; set on this entry, inherited by the pushed one
@@ -847,8 +841,6 @@ section.block.a3-first{padding-top:28px}
         history.pushState({fieldNote:1},'',fin);
       }
       here=location.href;
-      rebase(doc.documentElement,r.url,here);          // fetched page (still inert): relative to the new address
-      rebase(document.documentElement,old,here);       // this document: same targets, written for the new address
       var focused=main.contains(document.activeElement);
       var nm=document.importNode(doc.getElementById('fn-main'),true);
       main.parentNode.replaceChild(nm,main); main=nm;
@@ -883,8 +875,7 @@ section.block.a3-first{padding-top:28px}
       go(url.href,true);
     });
     window.addEventListener('popstate',function(){
-      // rewrite this document's relative links for the address the browser has already switched to
-      rebase(document.documentElement,here,location.href);
+      // this document's links are root-relative already, so the new address changes none of them
       var same=strip(location.href)===strip(here);
       here=location.href;
       if(!same) go(location.href,false);   // a different note (or the index): swap it in; a #hash change is left alone
