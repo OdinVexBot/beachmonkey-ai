@@ -674,7 +674,8 @@ Live: <a href="https://beachmonkey.ai/deepr/">https://beachmonkey.ai/deepr/</a><
     var active = document.querySelector('#fn-slider > li.active');
     var rail = document.querySelector('.fn-rail');
     if (active && rail && rail.scrollWidth > rail.clientWidth + 4) {
-      active.scrollIntoView({inline:'center', block:'nearest'});
+      var rr = rail.getBoundingClientRect(), ar = active.getBoundingClientRect();
+      rail.scrollLeft += (ar.left - rr.left) - (rail.clientWidth - ar.width) / 2;
     }
   }
   function fromHash(){

@@ -352,6 +352,14 @@ def browser_checks(urls):
                 return !a.hidden && document.querySelector('#fn-slider > li.active').dataset.entry === 'wodin'
                        && window.scrollY > 200; }""")
             page.close()
+            # without a hash, selecting the first slider entry must not scroll the page
+            top0 = True
+            if width == 390:
+                page = ctx.new_page()
+                page.goto(base + "/field-notes/", wait_until="networkidle")
+                page.evaluate("document.fonts.ready.then(() => true)")
+                top0 = page.evaluate("window.scrollY") == 0
+                page.close()
             # unknown URL is served the branded 404
             page = ctx.new_page()
             resp = page.goto(base + "/no/such/page/", wait_until="networkidle")
@@ -363,6 +371,8 @@ def browser_checks(urls):
             check("browser", f"{width}px: failed requests", not fails, "\n".join(fails))
             check("browser", f"{width}px: horizontal overflow", not over, "\n".join(over))
             check("browser", f"{width}px: /field-notes/#wodin selects and scrolls to the entry", deep)
+            if width == 390:
+                check("browser", f"{width}px: /field-notes/ without a hash stays at scrollY 0", top0)
             check("browser", f"{width}px: unknown nested URL gets styled 404", nf)
         br.close()
     srv.shutdown()
