@@ -6,12 +6,12 @@
     <atom:link href="https://beachmonkey.ai/feed.xml" rel="self" type="application/rss+xml"/>
     <description>A timeline of what I&#x27;ve built, what it taught me, and how those lessons apply to a small business.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 31 Dec 2026 07:32:59 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 07:55:17 +0000</lastBuildDate>
     <item>
       <title>Starship Fleet Tracker: A Starship View You Can Trust</title>
       <link>https://beachmonkey.ai/field-notes/starship-fleet-tracker/</link>
       <guid isPermaLink="true">https://beachmonkey.ai/field-notes/starship-fleet-tracker/</guid>
-      <description>I&#x27;m a SpaceX fan and couldn&#x27;t find one view of where every Starship stood, so I built one. Every Starship and booster gets a line drawn to scale, from first stacking to launch.</description>
+      <description>I&#x27;m a SpaceX fan and couldn&#x27;t find one view of where every Starship stood, so I built one. Every Starship and booster gets a line drawn to scale, from first stacking through launch and recovery.</description>
       <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
@@ -59,7 +59,7 @@
       <title>DeepR: Make the Models Argue</title>
       <link>https://beachmonkey.ai/field-notes/deepr/</link>
       <guid isPermaLink="true">https://beachmonkey.ai/field-notes/deepr/</guid>
-      <description>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test mixture-of-experts patterns. It&#x27;s a deep research assistant with three decision frameworks.</description>
+      <description>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test ways of combining several AI models&#x27; answers. It&#x27;s a deep research assistant with three decision frameworks.</description>
       <pubDate>Tue, 06 Jan 2026 00:00:00 +0000</pubDate>
     </item>
     <item>

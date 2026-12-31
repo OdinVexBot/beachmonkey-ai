@@ -83,6 +83,8 @@ from urllib.parse import urlsplit, unquote
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://beachmonkey.ai"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+DEEPR_POP = ("Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and "
+             "test ways of combining several AI models' answers.")
 EXTERNAL_PATHS = ("/explore/",)  # served by another repo on the same domain
 
 # the undated entries sit below the dated timeline under this heading (a list item that is not an entry)
@@ -830,7 +832,9 @@ def main():
         if p is not None:
             if not lead or not (p == lead or (p.endswith("…") and lead.startswith(p[:-1])) or lead.startswith(p)):
                 probs.append(f"description {p!r} is not taken from the summary {lead!r}")
-            if len(p) > 151:
+            # DeepR's pop-up is set by hand to the approved two sentences (DESC_OVERRIDES in build_site.py), 153
+            # characters; every other card keeps the 151 limit
+            if len(p) > 151 and not (slug == "deepr" and p == DEEPR_POP):
                 probs.append(f"description {len(p)} characters")
             if p.rstrip("…").lower() in ((sub or "").lower(), title.lower()) or "coming soon" in p.lower():
                 probs.append(f"description repeats the title/subtitle or is a placeholder: {p!r}")

@@ -103,6 +103,16 @@ SEO = {
                        "How I returned to science, math and technology during cancer treatment in 2024 and recovery "
                        "in 2025. Coming soon."),
 }
+# (RSS description, pop-up description) set by hand where the automatic clip()/trim() would drop approved copy.
+# DeepR: the approved December 30 replacement sentence is longer, and the automatic cut would lose it from the
+# pop-up and lose the third sentence from the RSS item, so both keep their earlier sentences with only that fix.
+DESC_OVERRIDES = {
+    "deepr": ("Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models "
+              "and test ways of combining several AI models' answers. It's a deep research assistant with three "
+              "decision frameworks.",
+              "Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models "
+              "and test ways of combining several AI models' answers."),
+}
 SITE_OG_ALT = ("Deep field of distant galaxies above the glowing edge of a planet, "
                "with the headline Turning edge cases into mechanisms.")
 
@@ -224,6 +234,8 @@ for slug in order:
     pop_desc = trim(text_of(lead_m.group(1))) if lead_m else ""
     if pop_desc and (same(pop_desc, sub) or same(pop_desc, title) or same(pop_desc, "Full article coming soon.")):
         pop_desc = ""
+    if slug in DESC_OVERRIDES:
+        desc, pop_desc = DESC_OVERRIDES[slug]
     ENTRIES.append(dict(
         slug=slug, title=title, sub=sub, soon=soon, body=body, desc=desc, pop_desc=pop_desc,
         when=text_of(when_m.group(1)) if when_m else "",
