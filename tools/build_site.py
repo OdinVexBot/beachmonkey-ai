@@ -37,6 +37,72 @@ EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 FEED_TITLE = "Field Notes · Odin Anderson · Beach Monkey"
 FEED_DESC = "A timeline of what I've built, what it taught me, and how those lessons apply to a small business."
 GROUP_LABEL = "More stories coming soon"  # heading of the undated entries, below the dated timeline
+# search/share metadata per note (<title>, meta description, og:title, og:description), approved in content review
+# round 2; every title ends in "· Beach Monkey" and is at most 60 characters, every description at most 160. The
+# visible titles, subtitles, article text, preview cards and RSS items keep their own copy. Home (index.html) and
+# /field-notes/ (the head of tools/field-notes-source.html) carry their values by hand.
+SEO = {
+    "starship-fleet-tracker": ("Starship Fleet Tracker · Beach Monkey",
+                               "I built a tracker that shows where every Starship and booster stands. Here's how its "
+                               "agents check new events before plotting them."),
+    "wodin": ("WODin: A Workout App With No Server · Beach Monkey",
+              "WODin sends a workout inside a link, works offline on a phone, and sends logged results back to my AI "
+              "coach."),
+    "galactic-colonization-simulator": ("Galactic Colonization Simulator · Beach Monkey",
+                                        "A dashboard that began as an AI chat about extraterrestrial life. Test "
+                                        "whether self-copying probes could fill the galaxy."),
+    "flock-to-your-business": ("From My Flock to Your Business · Beach Monkey",
+                               "How the agent patterns I built for myself became individual training and work with "
+                               "small businesses. Coming soon."),
+    "spreading-the-bug": ("Spreading the Bug · Beach Monkey",
+                          "How I got friends started with AI agents on OpenClaw, then moved them to Grok Bot, and what "
+                          "it changed for them. Coming soon."),
+    "teaching-agents-to-talk": ("Connecting AI Agents to Other Systems · Beach Monkey",
+                                "Why I built my own servers to connect AI agents to other services and to each other. "
+                                "Coming soon."),
+    "builders-build-directors-direct": ("Builders Build, Directors Direct · Beach Monkey",
+                                        "How my development director agent, Forge, plans and coordinates work and "
+                                        "hands the coding to other agents. Coming soon."),
+    "ai-coaching-team": ("My AI Coaching Team · Beach Monkey",
+                         "How one AI agent writes and reviews my daily training while another helps with nutrition, "
+                         "and both update my dashboards."),
+    "private-network": ("A Private Core and a Dumb Edge · Beach Monkey",
+                        "How I keep my agents on a private network and put only published code on the public server. "
+                        "Coming soon."),
+    "human-in-the-loop": ("Meet Me Where I'm At · Beach Monkey",
+                          "How I keep a person involved by bringing my AI agents' work into the tools I already use. "
+                          "Coming soon."),
+    "grok-bot-switch": ("Firing Myself as Sysadmin · Beach Monkey",
+                        "How moving my AI agents to Grok Bot in 2026 kept the same flock running with far less time "
+                        "spent maintaining it."),
+    "personal-context-repo": ("The Day My Agents' Memory Became Mine · Beach Monkey",
+                              "How moving servers led me to put everything my agents knew about me into one record I "
+                              "own. Coming soon."),
+    "vrp-offer-modeler": ("VRP Offer Modeler · Beach Monkey",
+                          "A browser tool for comparing retirement offers, staying in your job, or being laid off. I "
+                          "built it for my own retirement decision."),
+    "spacecraft-flight-simulator": ("Spacecraft Flight Simulator · Beach Monkey",
+                                    "Project Hail Mary inspired this spacecraft simulator, built from an AI chat. Pick "
+                                    "a destination and an engine to see how the trip goes."),
+    "ruin": ("Ruin: The Dark Chronicler · Beach Monkey",
+             "Ruin is a chatbot I started during Dry January. Give it a story and it retells that story as a dark, "
+             "dramatic tale."),
+    "deepr": ("DeepR: Make the Models Argue · Beach Monkey",
+              "DeepR asks several AI models the same question and compares their answers through a council, a "
+              "sequence of roles, or a debate."),
+    "first-flock": ("My First Flock of AI Agents · Beach Monkey",
+                    "How I started with ClawdBot, now OpenClaw, in January 2026 and built the flock of AI agents I "
+                    "still run. Coming soon."),
+    "kitchen-dashboard": ("Kitchen Dashboard · Beach Monkey",
+                          "The AI-powered family calendar dashboard I set up on a Kindle Fire tablet in the kitchen. "
+                          "Coming soon."),
+    "deepseek-moment": ("The Reasoning Spark · Beach Monkey",
+                        "How DeepSeek R1's arrival in January 2025 got me building again, starting with my own "
+                        "chatbot. Coming soon."),
+    "dramatic-pause": ("What My 12-Year-Old Self Knew · Beach Monkey",
+                       "How I returned to science, math and technology during cancer treatment in 2024 and recovery "
+                       "in 2025. Coming soon."),
+}
 SITE_OG_ALT = ("Deep field of distant galaxies above the glowing edge of a planet, "
                "with the headline Turning edge cases into mechanisms.")
 
@@ -134,6 +200,9 @@ bodies = {m.group(1): m.group(2) for m in re.finditer(
 missing = [s for s in order if s not in bodies]
 if missing:
     sys.exit(f"slider entries without an article pane: {missing}")
+if set(order) != set(SEO):
+    sys.exit(f"SEO metadata does not match the entries: missing {sorted(set(order) - set(SEO))}, "
+             f"extra {sorted(set(SEO) - set(order))}")
 
 ENTRIES = []
 for slug in order:
@@ -248,7 +317,6 @@ def og_alt(e):
 def fn_page(i, e, index=False):
     """/field-notes/ (index=True, newest entry) or /field-notes/<slug>/: hero, slider, article."""
     url = f"{SITE}/field-notes/{e['slug']}/"
-    full = e["title"] + (f" — {e['sub']}" if e["sub"] else "")
     body, hero = e["body"], HERO_FN
     if not index:
         # the note's own page: its title is the page's h1, so the shared hero heading becomes a styled <p>
@@ -274,9 +342,9 @@ def fn_page(i, e, index=False):
     if index:
         top = HEAD_FN + hash_redirect()
     else:
+        seo_title, seo_desc = SEO[e["slug"]]
         top = head(
-            title=f"{full} · Field Notes · Beach Monkey",
-            desc=e["desc"], url=url, og_title=full, og_desc=e["desc"],
+            title=seo_title, desc=seo_desc, url=url, og_title=seo_title, og_desc=seo_desc,
             og_image=og_image_url(e), og_alt=og_alt(e), og_type="article", extra_meta=extra,
         )
     return top + f"""<style>{STYLE_FN}</style></head>

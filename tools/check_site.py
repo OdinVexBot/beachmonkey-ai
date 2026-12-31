@@ -29,6 +29,9 @@ Static checks
     first-person teaser and a single Coming soon marker at the top; seven rewritten journey subtitles everywhere;
     the two Durable Resilience health articles (Strong, Period and Progress, Not Peaks) are absent: no pages,
     share images, photo, links, feed or sitemap items, and their URLs return the 404 page
+  * content review round 2: exact SEO title/description (and og:title/og:description) on home, /field-notes/ and
+    every note page, titles ending in "· Beach Monkey" within 60 characters, descriptions within 160; RSS items keep
+    the notes' own descriptions; switching notes in place applies the same metadata; Ruin is marked as rebuilt
 Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP server)
   * console errors, failed requests (excluding /explore/), horizontal overflow at 1280 and 390
   * Field Notes: click (1280), tap (390, touch) and Enter switch notes in place: three selections swap the
@@ -104,7 +107,78 @@ REMOVED_PATHS = ("field-notes/strong-period", "field-notes/progress-not-peaks", 
                  "assets/og/progress-not-peaks.jpg", "assets/strong.jpg")
 REMOVED_PATTERNS = ("strong-period", "progress-not-peaks", "Strong, Period", "Progress, Not Peaks", "strong.jpg",
                     "Durable Resilience", "durableresilience", "Starting Strength Training")
-THIRD_PERSON = r"(?i)\b(?:he|his|him|himself)\b|\bOdin\b"
+# content review round 2: search/share metadata (<title> = og:title, meta description = og:description) for home,
+# /field-notes/ and every note page; titles end in "· Beach Monkey" (no "· Field Notes"), at most 60 characters;
+# descriptions at most 160. Visible titles, subtitles, preview cards and RSS items keep their own copy.
+SEO = {
+    "/": ("Practical AI for Small Businesses — Odin · Beach Monkey",
+          "I test new AI tools, explain what works, and build AI agents for small businesses. Read what I've learned "
+          "from my own builds."),
+    "/field-notes/": ("Field Notes by Odin Anderson · Beach Monkey",
+                      "A timeline of what I've built, what it taught me, and how those lessons apply to a small "
+                      "business."),
+    "starship-fleet-tracker": ("Starship Fleet Tracker · Beach Monkey",
+                               "I built a tracker that shows where every Starship and booster stands. Here's how its "
+                               "agents check new events before plotting them."),
+    "wodin": ("WODin: A Workout App With No Server · Beach Monkey",
+              "WODin sends a workout inside a link, works offline on a phone, and sends logged results back to my AI "
+              "coach."),
+    "galactic-colonization-simulator": ("Galactic Colonization Simulator · Beach Monkey",
+                                        "A dashboard that began as an AI chat about extraterrestrial life. Test "
+                                        "whether self-copying probes could fill the galaxy."),
+    "flock-to-your-business": ("From My Flock to Your Business · Beach Monkey",
+                               "How the agent patterns I built for myself became individual training and work with "
+                               "small businesses. Coming soon."),
+    "spreading-the-bug": ("Spreading the Bug · Beach Monkey",
+                          "How I got friends started with AI agents on OpenClaw, then moved them to Grok Bot, and what "
+                          "it changed for them. Coming soon."),
+    "teaching-agents-to-talk": ("Connecting AI Agents to Other Systems · Beach Monkey",
+                                "Why I built my own servers to connect AI agents to other services and to each other. "
+                                "Coming soon."),
+    "builders-build-directors-direct": ("Builders Build, Directors Direct · Beach Monkey",
+                                        "How my development director agent, Forge, plans and coordinates work and "
+                                        "hands the coding to other agents. Coming soon."),
+    "ai-coaching-team": ("My AI Coaching Team · Beach Monkey",
+                         "How one AI agent writes and reviews my daily training while another helps with nutrition, "
+                         "and both update my dashboards."),
+    "private-network": ("A Private Core and a Dumb Edge · Beach Monkey",
+                        "How I keep my agents on a private network and put only published code on the public server. "
+                        "Coming soon."),
+    "human-in-the-loop": ("Meet Me Where I'm At · Beach Monkey",
+                          "How I keep a person involved by bringing my AI agents' work into the tools I already use. "
+                          "Coming soon."),
+    "grok-bot-switch": ("Firing Myself as Sysadmin · Beach Monkey",
+                        "How moving my AI agents to Grok Bot in 2026 kept the same flock running with far less time "
+                        "spent maintaining it."),
+    "personal-context-repo": ("The Day My Agents' Memory Became Mine · Beach Monkey",
+                              "How moving servers led me to put everything my agents knew about me into one record I "
+                              "own. Coming soon."),
+    "vrp-offer-modeler": ("VRP Offer Modeler · Beach Monkey",
+                          "A browser tool for comparing retirement offers, staying in your job, or being laid off. I "
+                          "built it for my own retirement decision."),
+    "spacecraft-flight-simulator": ("Spacecraft Flight Simulator · Beach Monkey",
+                                    "Project Hail Mary inspired this spacecraft simulator, built from an AI chat. Pick "
+                                    "a destination and an engine to see how the trip goes."),
+    "ruin": ("Ruin: The Dark Chronicler · Beach Monkey",
+             "Ruin is a chatbot I started during Dry January. Give it a story and it retells that story as a dark, "
+             "dramatic tale."),
+    "deepr": ("DeepR: Make the Models Argue · Beach Monkey",
+              "DeepR asks several AI models the same question and compares their answers through a council, a "
+              "sequence of roles, or a debate."),
+    "first-flock": ("My First Flock of AI Agents · Beach Monkey",
+                    "How I started with ClawdBot, now OpenClaw, in January 2026 and built the flock of AI agents I "
+                    "still run. Coming soon."),
+    "kitchen-dashboard": ("Kitchen Dashboard · Beach Monkey",
+                          "The AI-powered family calendar dashboard I set up on a Kindle Fire tablet in the kitchen. "
+                          "Coming soon."),
+    "deepseek-moment": ("The Reasoning Spark · Beach Monkey",
+                        "How DeepSeek R1's arrival in January 2025 got me building again, starting with my own "
+                        "chatbot. Coming soon."),
+    "dramatic-pause": ("What My 12-Year-Old Self Knew · Beach Monkey",
+                       "How I returned to science, math and technology during cancer treatment in 2024 and recovery "
+                       "in 2025. Coming soon."),
+}
+THIRD_PERSON =r"(?i)\b(?:he|his|him|himself)\b|\bOdin\b"
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
           "november", "december"]
 
@@ -296,11 +370,46 @@ def main():
             miss.append("skip CSS")
         check("metadata", rel, not miss, ", ".join(miss))
 
-    # ---------------- home metadata matches production
-    home = pages[ROOT / "index.html"]
-    check("metadata", "home keeps production title/description",
-          home.title == "Odin Anderson — Turning edge cases into mechanisms · Beach Monkey"
-          and home.meta.get("description", "").startswith("Designing agentic systems to enhance and amplify your business."))
+    # ---------------- SEO metadata (content review round 2): home, /field-notes/ and every note page
+    seo_bad = []
+    for key, (want_t, want_d) in SEO.items():
+        f = ROOT / ("index.html" if key == "/" else "field-notes/index.html" if key == "/field-notes/"
+                    else f"field-notes/{key}/index.html")
+        if not f.exists():
+            seo_bad.append(f"{key}: no page"); continue
+        p = pages[f]
+        if len(want_t) > 60 or not want_t.endswith(" · Beach Monkey") or "· Field Notes" in want_t:
+            seo_bad.append(f"{key}: expected title {want_t!r} breaks the rules ({len(want_t)} characters)")
+        if len(want_d) > 160:
+            seo_bad.append(f"{key}: expected description is {len(want_d)} characters")
+        got = (p.title, p.meta.get("description"), p.meta.get("og:title"), p.meta.get("og:description"))
+        if got != (want_t, want_d, want_t, want_d):
+            seo_bad.append(f"{key}: title/description/og:title/og:description {got}")
+        if len(p.title) > 60 or len(p.meta.get("description", "")) > 160:
+            seo_bad.append(f"{key}: title {len(p.title)} / description {len(p.meta.get('description', ''))} characters")
+        for k in ("twitter:title", "twitter:description"):
+            if k in p.meta and p.meta[k] != (want_t if k.endswith("title") else want_d):
+                seo_bad.append(f"{key}: {k} {p.meta[k]!r}")
+    fn_slugs = {d.parent.name for d in (ROOT / "field-notes").glob("*/index.html")}
+    if fn_slugs != set(SEO) - {"/", "/field-notes/"}:
+        seo_bad.append(f"note pages {sorted(fn_slugs ^ (set(SEO) - {'/', '/field-notes/'}))} without/with extra SEO entries")
+    check("metadata", f"SEO metadata on {len(SEO)} pages (home, /field-notes/, {len(SEO) - 2} notes): exact title, "
+          "description, og:title, og:description; titles end in \"· Beach Monkey\" (<=60), descriptions <=160",
+          not seo_bad, "\n".join(seo_bad))
+    # the visible copy stays: RSS item descriptions are the notes' own summaries, not the SEO descriptions
+    try:
+        rss_desc = {i.findtext("link"): i.findtext("description")
+                    for i in ET.parse(ROOT / "feed.xml").getroot().find("channel").findall("item")}
+    except ET.ParseError:
+        rss_desc = {}
+    rss_bad = [s for s, (_, d) in SEO.items() if rss_desc.get(f"{SITE}/field-notes/{s}/") == d]
+    check("metadata", "RSS items keep the notes' own descriptions (not the SEO ones)", rss_desc and not rss_bad,
+          ", ".join(rss_bad))
+
+    # ---------------- content review round 2: Ruin is rebuilt
+    ruin = (ROOT / "field-notes" / "ruin" / "index.html").read_text(encoding="utf-8")
+    check("content", "Ruin note: \"I've rebuilt Ruin as a simple web chatbot.\"",
+          "<p>I've rebuilt Ruin as a simple web chatbot.</p>" in ruin and "I'm rebuilding Ruin" not in ruin)
 
     # ---------------- home content (tidy): no offer line, quote or About line; even pillars; written notes only
     home_html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -529,7 +638,7 @@ def main():
         full = f"{title} — {new}"
         if f'<p class="fn-sub">{html.escape(new, quote=True)}</p>' not in t and f'<p class="fn-sub">{new}</p>' not in t:
             sub_bad.append(f"{slug}: page header")
-        if p.title != f"{full} · Field Notes · Beach Monkey" or p.meta.get("og:title") != full:
+        if p.title != SEO[slug][0] or p.meta.get("og:title") != SEO[slug][0]:
             sub_bad.append(f"{slug}: title/og:title {p.title!r} {p.meta.get('og:title')!r}")
         if p.meta.get("og:image:alt") != f"Field Notes by Odin Anderson: {title}: {new}" \
                 or p.meta.get("twitter:image:alt") != p.meta.get("og:image:alt"):
@@ -1575,6 +1684,10 @@ def fn_browser_checks(br, base, width):
             if not s["besideRail"]: probs.append("article pane is not beside the slider")
         if s["current"] != [[slug, "page" if own else "true"]]: probs.append(f"aria-current {s['current']}")
         if s["title"].strip() != fp.title.strip() or s["titles"] != 1: probs.append("title")
+        seo = SEO["/field-notes/" if not own else slug]
+        if s["title"] != seo[0] or s["meta"].get("description") != seo[1] or s["meta"].get("og:title") != seo[0] \
+                or s["meta"].get("og:description") != seo[1]:
+            probs.append(f"SEO metadata after switching: {s['title']!r} / {s['meta'].get('description')!r}")
         if s["meta"] != fp.meta: probs.append("meta differs: " + ", ".join(
             sorted(k for k in set(s["meta"]) | set(fp.meta) if s["meta"].get(k) != fp.meta.get(k))))
         if s["canonical"] != want_canon: probs.append(f"canonical {s['canonical']}")
