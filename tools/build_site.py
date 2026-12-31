@@ -150,6 +150,13 @@ section.block.article-page{padding:8.5rem 0 4.5rem}
  .fn-pn{grid-template-columns:minmax(0,1fr)}
  .fn-pn .pn-older{grid-column:auto}
 }
+/* ==== page-start spacing: nav-based pages (2026-12-30) ==== */
+.nav{position:relative}
+section.block.article-page,.lost{padding-top:28px}
+@media(max-width:600px){
+ section.block.article-page,.lost{padding-top:20px}
+}
+/* ==== end page-start spacing ==== */
 """
 
 
@@ -211,6 +218,13 @@ def page_404():
 .lost h1 em{font-style:normal;color:var(--violet-h);display:block}
 .lost-links{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0 0;padding:0;list-style:none}
 @media(max-width:600px){.lost{padding:9.5rem 0 4rem}}
+/* ==== page-start spacing: nav-based pages (2026-12-30) ==== */
+.nav{position:relative}
+section.block.article-page,.lost{padding-top:28px}
+@media(max-width:600px){
+ section.block.article-page,.lost{padding-top:20px}
+}
+/* ==== end page-start spacing ==== */
 """
     return head(
         title="Page not found · Beach Monkey",

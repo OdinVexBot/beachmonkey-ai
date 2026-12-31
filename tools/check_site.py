@@ -15,6 +15,9 @@ Static checks
   * every slider entry has its article page, OG image, feed item and sitemap entry
 Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP server)
   * console errors, failed requests (excluding /explore/), horizontal overflow at 1280 and 390
+  * page-start spacing from 320 to 1440px: 28px (desktop) / 20px (<=600px) from the hero, or the nav
+    on article pages and 404, to the first content; home content left edge matches the other pages;
+    desktop home sidebar starts level with the main column
 """
 import functools
 import html
@@ -374,8 +377,63 @@ def browser_checks(urls):
             if width == 390:
                 check("browser", f"{width}px: /field-notes/ without a hash stays at scrollY 0", top0)
             check("browser", f"{width}px: unknown nested URL gets styled 404", nf)
+        layout_checks(br, base)
         br.close()
     srv.shutdown()
+
+
+# Page-start spacing: gap from the bottom of the hero (or, on pages without a hero, the nav)
+# to the first content, and the left edge of that content.
+MEASURE_JS = """() => {
+  const main = document.querySelector('main');
+  const hero = main.querySelector('.hero');
+  const nav = document.querySelector('header.nav');
+  const ref = (hero || nav).getBoundingClientRect().bottom;
+  const tw = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  let n, el = null;
+  while ((n = tw.nextNode())) {
+    if (!n.textContent.trim() || (hero && hero.contains(n))) continue;
+    el = n.parentElement;
+    while (getComputedStyle(el).display.startsWith('inline')) el = el.parentElement;
+    break;
+  }
+  const r = el.getBoundingClientRect();
+  const side = document.querySelector('.fn-side h2.col');
+  return {gap: r.top - ref, left: r.left, top: r.top,
+          side: side ? side.getBoundingClientRect().top : null};
+}"""
+LAYOUT_PAGES = ("/", "/field-notes/", "/about/", "/field-notes/wodin/", "/404.html")
+LAYOUT_WIDTHS = (1440, 1280, 1100, 1000, 900, 760, 601, 600, 480, 390, 360, 320)
+
+
+def layout_checks(br, base):
+    gap_bad, left_bad, side_bad, report = [], [], [], {}
+    for width in LAYOUT_WIDTHS:
+        want = 20 if width <= 600 else 28
+        ctx = br.new_context(viewport={"width": width, "height": 900})
+        m = {}
+        for u in LAYOUT_PAGES:
+            page = ctx.new_page()
+            page.goto(base + u, wait_until="networkidle")
+            page.evaluate("document.fonts.ready.then(() => true)")
+            m[u] = page.evaluate(MEASURE_JS)
+            page.close()
+        ctx.close()
+        report[width] = m
+        for u, v in m.items():
+            if abs(v["gap"] - want) > 1:
+                gap_bad.append(f"{width}px {u}: gap {v['gap']:.1f} != {want}")
+        lefts = {u: m[u]["left"] for u in ("/", "/field-notes/", "/about/", "/404.html")}
+        if max(lefts.values()) - min(lefts.values()) > 0.5:
+            left_bad.append(f"{width}px: " + ", ".join(f"{u} x={x:.1f}" for u, x in lefts.items()))
+        if width > 1000 and abs(m["/"]["side"] - m["/"]["top"]) > 1:
+            side_bad.append(f"{width}px: sidebar top {m['/']['side']:.1f} != main top {m['/']['top']:.1f}")
+    for w in (1280, 390):
+        print(f"layout {w}px: " + ", ".join(f"{u} gap {v['gap']:.1f} x {v['left']:.1f}" for u, v in report[w].items()))
+    check("layout", f"gap below hero/nav is 28px desktop, 20px phone ({len(LAYOUT_PAGES)} pages x {len(LAYOUT_WIDTHS)} widths)",
+          not gap_bad, "\n".join(gap_bad))
+    check("layout", "home content left edge matches Field Notes, About and 404 at every width", not left_bad, "\n".join(left_bad))
+    check("layout", "desktop home sidebar and main column start at the same height", not side_bad, "\n".join(side_bad))
 
 
 if __name__ == "__main__":
