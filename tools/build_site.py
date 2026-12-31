@@ -77,6 +77,10 @@ HERO_FN = re.search(r'<section class="hero" id="top">.*?</section>', FN, re.S).g
 SEC_HEAD_FN = re.search(r'<div class="sec-head">.*?</div>', FN, re.S).group(0)
 SCRIPT_FN = re.search(r"<script>.*?</script>", FN, re.S).group(0)
 FOOTER = re.search(r'<footer class="site-footer">.*?</footer>', FN, re.S).group(0)
+# the copyright line lives inside the blue contact section; there is no separate bottom strip
+COPYRIGHT = '<p class="contact-copy">© 2026 Odin Anderson · Beach Monkey</p>'
+if "footer-bottom" in FOOTER or COPYRIGHT + "</div></section>" not in FOOTER:
+    sys.exit("footer in tools/field-notes-source.html must end the contact section with the copyright line")
 FONT_FACES = "\n".join(re.findall(r"@font-face\{[^}]*\}", STYLE_FN))
 
 order = re.findall(r'<li data-entry="([a-z0-9-]+)">', FN)

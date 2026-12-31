@@ -373,6 +373,20 @@ def main():
     old_links = [f"{url_for(f)}: {r}" for f, p in pages.items() for _, r in p.refs if r.startswith("/field-notes/#")]
     check("slider", "no internal links to /field-notes/#<slug> (use /field-notes/<slug>/)", not old_links, "\n".join(old_links))
 
+    # ---------------- footer: copyright is the last line of the contact section, no bottom strip
+    copy_bad = []
+    for f in html_files:
+        rel = f.relative_to(ROOT).as_posix()
+        t = f.read_text(encoding="utf-8")
+        if "footer-bottom" in t:
+            copy_bad.append(f"{rel}: still has .footer-bottom")
+        contact = re.search(r'<section class="contact" id="contact">(.*?)</section>', t, re.S)
+        if not contact or not contact.group(1).endswith(
+                '<p class="contact-copy">© 2026 Odin Anderson · Beach Monkey</p></div>'):
+            copy_bad.append(f"{rel}: copyright line is not the last line of section#contact")
+    check("footer", f"no .footer-bottom; copyright is inside the contact section ({len(html_files)} pages)",
+          not copy_bad, "\n".join(copy_bad))
+
     # ---------------- OG image sizes (JPEG SOF)
     def jpeg_size(path):
         b = path.read_bytes(); i = 2
