@@ -18,6 +18,8 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
   * page-start spacing from 320 to 1440px: 28px (desktop) / 20px (<=600px) from the hero, or the nav
     on article pages and 404, to the first content; home content left edge matches the other pages;
     desktop home sidebar starts level with the main column
+  * hero pages (home, Field Notes, About): last hero text line to the first content is 48-64px
+    desktop / 36-48px phone, and the hero text starts below the navigation
 """
 import functools
 import html
@@ -399,15 +401,35 @@ MEASURE_JS = """() => {
   }
   const r = el.getBoundingClientRect();
   const side = document.querySelector('.fn-side h2.col');
+  // hero text: top of its first line and bottom of its last line (text line boxes), and the
+  // distance from that last line to the first content text line below the hero
+  let heroDist = null, heroTextTop = null;
+  if (hero) {
+    const rng = document.createRange();
+    let top = Infinity, bottom = -Infinity, t;
+    const hw = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT);
+    while ((t = hw.nextNode())) {
+      if (!t.textContent.trim()) continue;
+      rng.selectNodeContents(t);
+      for (const b of rng.getClientRects()) { top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom); }
+    }
+    rng.selectNodeContents(n);
+    heroDist = rng.getClientRects()[0].top - bottom;
+    heroTextTop = top;
+  }
   return {gap: r.top - ref, left: r.left, top: r.top,
-          side: side ? side.getBoundingClientRect().top : null};
+          side: side ? side.getBoundingClientRect().top : null,
+          heroDist, heroTextTop, navBottom: nav.getBoundingClientRect().bottom};
 }"""
 LAYOUT_PAGES = ("/", "/field-notes/", "/about/", "/field-notes/wodin/", "/404.html")
-LAYOUT_WIDTHS = (1440, 1280, 1100, 1000, 900, 760, 601, 600, 480, 390, 360, 320)
+LAYOUT_WIDTHS = (1440, 1280, 1100, 1024, 1000, 900, 760, 601, 600, 480, 390, 360, 320)
+HERO_PAGES = ("/", "/field-notes/", "/about/")  # pages with the common hero (target ~56px / ~40px)
+HERO_DIST_DESKTOP = (48, 64)
+HERO_DIST_PHONE = (36, 48)
 
 
 def layout_checks(br, base):
-    gap_bad, left_bad, side_bad, report = [], [], [], {}
+    gap_bad, left_bad, side_bad, hero_bad, nav_bad, report = [], [], [], [], [], {}
     for width in LAYOUT_WIDTHS:
         want = 20 if width <= 600 else 28
         ctx = br.new_context(viewport={"width": width, "height": 900})
@@ -428,8 +450,26 @@ def layout_checks(br, base):
             left_bad.append(f"{width}px: " + ", ".join(f"{u} x={x:.1f}" for u, x in lefts.items()))
         if width > 1000 and abs(m["/"]["side"] - m["/"]["top"]) > 1:
             side_bad.append(f"{width}px: sidebar top {m['/']['side']:.1f} != main top {m['/']['top']:.1f}")
+        lo, hi = HERO_DIST_PHONE if width <= 600 else HERO_DIST_DESKTOP
+        for u in HERO_PAGES:
+            v = m[u]
+            if v["heroDist"] is None:
+                hero_bad.append(f"{width}px {u}: no hero"); continue
+            if not lo <= v["heroDist"] <= hi:
+                hero_bad.append(f"{width}px {u}: last hero line to first content {v['heroDist']:.1f} not in {lo}-{hi}")
+            if v["heroTextTop"] < v["navBottom"]:
+                nav_bad.append(f"{width}px {u}: hero text top {v['heroTextTop']:.1f} < nav bottom {v['navBottom']:.1f}")
+        for u in LAYOUT_PAGES:
+            if u not in HERO_PAGES and m[u]["heroDist"] is not None:
+                hero_bad.append(f"{width}px {u}: unexpected hero")
     for w in (1280, 390):
         print(f"layout {w}px: " + ", ".join(f"{u} gap {v['gap']:.1f} x {v['left']:.1f}" for u, v in report[w].items()))
+    for w in (1440, 1280, 1024, 390):
+        print(f"hero {w}px: " + ", ".join(f"{u} text->content {report[w][u]['heroDist']:.1f}" for u in HERO_PAGES))
+    check("layout", f"last hero line to first content is {HERO_DIST_DESKTOP[0]}-{HERO_DIST_DESKTOP[1]}px desktop, "
+          f"{HERO_DIST_PHONE[0]}-{HERO_DIST_PHONE[1]}px phone ({len(HERO_PAGES)} hero pages x {len(LAYOUT_WIDTHS)} widths)",
+          not hero_bad, "\n".join(hero_bad))
+    check("layout", "hero text starts below the navigation at every width", not nav_bad, "\n".join(nav_bad))
     check("layout", f"gap below hero/nav is 28px desktop, 20px phone ({len(LAYOUT_PAGES)} pages x {len(LAYOUT_WIDTHS)} widths)",
           not gap_bad, "\n".join(gap_bad))
     check("layout", "home content left edge matches Field Notes, About and 404 at every width", not left_bad, "\n".join(left_bad))
