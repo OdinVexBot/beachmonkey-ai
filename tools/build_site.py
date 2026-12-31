@@ -12,7 +12,9 @@ newest first) and every entry's article pane. From it this script writes
 The slider is the About page career timeline component (ol.timeline > li > .tl-btn with a <b>
 label, plus a .tl-pop preview); each entry is a link to /field-notes/<slug>/. With JS, the slider script swaps
 in the selected note's article (#fn-main) without a page load and keeps the Field Notes header (#fn-head) at the
-top; without JS the links simply open the pages.
+top; up to 900px wide the slider is an accordion instead (the article opens inline under its entry, which settles
+at the top); without JS the links simply open the pages. The preview card shows the note's subtitle and a short
+description from its own summary.
 
 Usage:  python tools/build_site.py [--og]
 Re-run it after editing tools/field-notes-source.html. Do not edit the generated field-notes pages.
@@ -57,6 +59,26 @@ def clip(t, n=200):
     if dot > n * 0.5:
         return cut[:dot + 1]
     return cut[:cut.rfind(" ")].rstrip(",;:") + "…"
+
+
+def trim(t, n=140):
+    """About n characters: whole sentences (up to n + 10) if the first one is long enough, else cut at a word
+    boundary with an ellipsis."""
+    if len(t) <= n + 10:
+        return t
+    cut = t[:n + 11]
+    dot = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+    if dot >= 60:
+        return cut[:dot + 1]
+    cut = t[:n + 1]
+    return cut[:cut.rfind(" ")].rstrip(",;:—–-") + "…"
+
+
+def same(a, b):
+    """Two texts say the same thing: equal, case, punctuation and spacing aside, or one nearly all of the other."""
+    na, nb = (re.sub(r"[\W_]+", " ", x).strip().lower() for x in (a, b))
+    lo, hi = sorted((na, nb), key=len)
+    return bool(lo) and lo in hi and len(lo) >= .8 * len(hi)
 
 
 def esc(t):
@@ -109,10 +131,13 @@ for slug in order:
         desc = clip(text_of(lead_m.group(1)))
     else:
         desc = f"{title}: a Field Notes article by Odin Anderson, coming soon."
-    # one line for the slider's quick preview: the subtitle, else a short description
-    line = sub or (clip(text_of(lead_m.group(1)), 110) if lead_m else "Full article coming soon.")
+    # the slider's quick preview: the subtitle as its heading, then a short description taken from the note's own
+    # summary/teaser (or the first paragraph of the article); nothing is shown twice and no copy is invented
+    pop_desc = trim(text_of(lead_m.group(1))) if lead_m else ""
+    if pop_desc and (same(pop_desc, sub) or same(pop_desc, title) or same(pop_desc, "Full article coming soon.")):
+        pop_desc = ""
     ENTRIES.append(dict(
-        slug=slug, title=title, sub=sub, soon=soon, body=body, desc=desc, line=line,
+        slug=slug, title=title, sub=sub, soon=soon, body=body, desc=desc, pop_desc=pop_desc,
         when=text_of(when_m.group(1)) if when_m else "",
         preview=prev_m.group(2) if prev_m else "",
         preview_alt=html.unescape(prev_m.group(1)) if prev_m else "",
@@ -157,12 +182,16 @@ def slider(active, own_page):
         cls = ' class="now active"' if on else ""
         cur = (' aria-current="page"' if own_page else ' aria-current="true"') if on else ""
         label = e["when"] or "Coming soon"
+        # preview: subtitle heading + description; without a subtitle the description alone (the entry already
+        # shows the title); with neither, the title, so the card is never empty
+        h4 = e["sub"] or ("" if e["pop_desc"] else e["title"])
+        pop = (f'<h4>{esc(h4)}</h4>' if h4 else "") + (f'<p>{esc(e["pop_desc"])}</p>' if e["pop_desc"] else "")
         lis.append(
             f'<li data-entry="{s}"{cls}>\n'
             f'<a aria-controls="fnp-{s}" aria-expanded="false"{cur} class="tl-btn" href="/field-notes/{s}/">'
             f'<b>{esc(label)}</b>{esc(e["title"])}</a>\n'
             f'<div aria-label="{esc(e["title"])}: preview" class="tl-pop" id="fnp-{s}" role="region"><div>'
-            f'<h4>{esc(e["title"])}</h4><p>{esc(e["line"])}</p></div></div>\n</li>')
+            f'{pop}</div></div>\n</li>')
     return ('<nav aria-label="Field Notes timeline" class="fn-rail">'
             '<ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">\n'
             + "\n".join(lis) + "\n</ol></nav>")

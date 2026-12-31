@@ -441,6 +441,40 @@ section.block.a3-first{padding-top:28px}
  .hc{padding-top:20px;padding-bottom:var(--sp-4)}
 }
 /* ==== end home cleanup ==== */
+/* ==== one hero size on every page (2026-12-30) ==== */
+/* Every hero (home, Field Notes, notes, About) is the same height: room for the tallest hero text (eyebrow, two-line
+   title, two-line tagline, offer line), with the text top-aligned, so the banner, eyebrow and title sit in exactly
+   the same place on every page. The line counts follow the narrow-screen wrapping of that text. */
+:root{--hero-pt:8.5rem;--hero-pb:22px;--hero-title:clamp(2.1rem,5.2vw,4.1rem);--hero-eb-lines:1;--hero-title-lines:2;--hero-tag-lines:2;--hero-offer-lines:1}
+.hero{align-items:flex-start;min-height:calc(var(--hero-pt) + var(--hero-eb-lines)*1.287rem + 1rem + var(--hero-title-lines)*1.15*var(--hero-title) + 1.6rem + var(--hero-tag-lines)*1.65*clamp(1.1rem,1.8vw,1.4rem) + .6rem + var(--hero-offer-lines)*1.7325rem + var(--hero-pb))}
+.hero .wrap{padding-top:var(--hero-pt);padding-bottom:var(--hero-pb)}
+@media(max-width:600px){:root{--hero-pt:9rem;--hero-pb:14px;--hero-title:1.8rem}}
+@media(max-width:392px){:root{--hero-eb-lines:2}}
+@media(max-width:358px){:root{--hero-offer-lines:2}}
+@media(max-width:355px){:root{--hero-title-lines:3}}
+@media(max-width:319px){:root{--hero-tag-lines:3}}
+@media(max-width:313px){:root{--hero-title-lines:4}}
+/* ==== end one hero size ==== */
+/* ==== compact contact footer (2026-12-30) ==== */
+footer.site-footer .contact .wrap{padding:44px 0}
+footer.site-footer .contact .wrap>.eyebrow{margin:0 0 .6rem}
+footer.site-footer .contact h2{margin:0 0 .6rem}
+footer.site-footer .contact h2+p{margin:0 0 1.1rem}
+footer.site-footer .contact .foot-next{margin:0 0 1.1rem;padding:.8rem 0 .9rem}
+footer.site-footer .contact .foot-next .eyebrow{margin:0 0 .55rem}
+footer.site-footer .contact .foot-next .steps{gap:.8rem}
+footer.site-footer .contact .foot-next .steps h3{margin:.1rem 0 .15rem}
+footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
+@media(max-width:760px){footer.site-footer .contact .foot-next .steps{gap:.6rem}}
+@media(max-width:600px){
+ footer.site-footer .contact .wrap{padding:30px 0}
+ footer.site-footer .contact .wrap>.eyebrow{margin-bottom:.5rem}
+ footer.site-footer .contact h2{margin-bottom:.5rem}
+ footer.site-footer .contact h2+p{margin-bottom:.9rem}
+ footer.site-footer .contact .foot-next{margin-bottom:.9rem;padding:.7rem 0 .75rem}
+ footer.site-footer .contact .contact-copy{margin-top:.9rem}
+}
+/* ==== end compact contact footer ==== */
 
 .lost{padding:10rem 0 6rem;min-height:70vh}
 .lost h1{font-size:clamp(2rem,5vw,3.4rem);max-width:15em;margin:0 0 1.2rem}

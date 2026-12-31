@@ -33,6 +33,14 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
     hover and keyboard focus open the preview as a fixed card floating right of the entry (outside the
     rail's clip), inside the viewport for the first and last entries, without moving the slider items;
     Escape/mouseleave close it; no pop-up on phone; vertical timeline on phone
+  * Field Notes on phone/tablet (accordion, up to 900px): the timeline flows with the page (no inner scrolling); a
+    tap, Enter, the Older link, Back/Forward and deep links open the note inline under its own entry (one #fn-main,
+    no duplicate ids, aria-expanded on that entry only) with the entry near the top; tapping the open entry closes
+    and reopens it; focus inside the article or the pointer leaving keep it open; resizing to two columns and back
+    keeps the current note
+  * preview cards: the subtitle and a short description from the note's own summary (no title repeat, no placeholder)
+  * one hero size: the hero box, padding and eyebrow/title positions are identical on every hero page and width
+  * contact footer: 44px top/bottom padding (30px phone), tight inner gaps, copyright last
   * demo copy (/demo/: every link relative with explicit index.html): after switching notes, Older,
     Back and Forward every link and asset resolves as on a fresh load of the new URL; no asset is requested
     outside /demo/assets/ and no image source resolves outside it at the moment the address changes (Edge,
@@ -44,7 +52,8 @@ Browser checks (headless Microsoft Edge via Playwright, served over a local HTTP
     desktop home sidebar card starts level with the main column; home pillar cards are equal height
     in a row with the proof link at the bottom
   * hero pages (home, Field Notes, a note page, About): last hero text line to the first content is 48-64px
-    desktop / 36-48px phone, and the hero text starts below the navigation
+    desktop / 36-48px phone (home, without the offer line in the same hero box: up to 80px more), and the hero
+    text starts below the navigation
 """
 import functools
 import html
@@ -374,7 +383,7 @@ def main():
     li_re = re.compile(r'<li data-entry="([a-z0-9-]+)"( class="now active")?>\s*'
                        r'<a aria-controls="fnp-\1" aria-expanded="false"(?: aria-current="(page|true)")? '
                        r'class="tl-btn" href="/field-notes/\1/"><b>([^<]+)</b>([^<]+)</a>\s*'
-                       r'<div aria-label="[^"]*" class="tl-pop" id="fnp-\1" role="region"><div><h4>[^<]+</h4><p>[^<]+</p></div></div>\s*</li>')
+                       r'<div aria-label="[^"]*" class="tl-pop" id="fnp-\1" role="region"><div>(?:<h4>[^<]+</h4>)?(?:<p>[^<]+</p>)?</div></div>\s*</li>')
     js_need = ("getElementById('fn-slider')", "addEventListener('mousemove'", "Date.now()-lastScroll>150",
                "addEventListener('pointerdown'", "addEventListener('focus'", "addEventListener('mouseleave'",
                "addEventListener('focusout'", "e.key==='Escape'", "(hover:hover) and (pointer:fine)",
@@ -472,6 +481,48 @@ def main():
         if html.unescape(label) != expect:
             lab_bad.append(f"{slug}: label {label!r} != {expect!r}")
     check("slider", "labels are the entry date, or Coming soon without one", not lab_bad, "\n".join(lab_bad))
+    # preview card: the subtitle as the heading, then a short description from the note's own summary (its lead, or
+    # the first paragraph of the article), about 140 characters, never the title or the subtitle again and never the
+    # "coming soon" placeholder; with no subtitle the description alone; with neither, the title
+    def plain(s):
+        return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+    pop_bad, pop_examples = [], []
+    for m in re.finditer(r'<li data-entry="([a-z0-9-]+)"[^>]*>\s*<a [^>]*class="tl-btn"[^>]*><b>[^<]*</b>([^<]+)</a>\s*'
+                         r'<div [^>]*class="tl-pop"[^>]*><div>(.*?)</div></div>', fn_html, re.S):
+        slug, title, inner = m.group(1), html.unescape(m.group(2)), m.group(3)
+        h4 = re.findall(r"<h4>([^<]+)</h4>", inner)
+        p = re.findall(r"<p>([^<]+)</p>", inner)
+        h4 = html.unescape(h4[0]) if h4 else None
+        p = html.unescape(p[0]) if p else None
+        art = re.search(rf'<article class="fn-read" data-entry="{slug}"[^>]*>(.*?)</article>', src, re.S)
+        body = art.group(1) if art else ""
+        sub = re.search(r'<p class="fn-sub">(.*?)</p>', body, re.S)
+        sub = plain(sub.group(1)) if sub else None
+        lead = re.search(r'<p class="fn-lead">(.*?)</p>', body, re.S) or re.search(r'<div class="fn-body"><p>(.*?)</p>', body, re.S)
+        lead = plain(lead.group(1)) if lead else None
+        probs = []
+        if sub and h4 != sub:
+            probs.append(f"heading {h4!r} is not the subtitle {sub!r}")
+        if not sub and h4 not in (None, title) or (not sub and h4 == title and lead):
+            probs.append(f"heading {h4!r} without a subtitle")
+        if h4 is None and p is None:
+            probs.append("empty card")
+        if p is not None:
+            if not lead or not (p == lead or (p.endswith("…") and lead.startswith(p[:-1])) or lead.startswith(p)):
+                probs.append(f"description {p!r} is not taken from the summary {lead!r}")
+            if len(p) > 151:
+                probs.append(f"description {len(p)} characters")
+            if p.rstrip("…").lower() in ((sub or "").lower(), title.lower()) or "coming soon" in p.lower():
+                probs.append(f"description repeats the title/subtitle or is a placeholder: {p!r}")
+        elif lead and not (sub and lead.lower() == sub.lower()):
+            probs.append(f"no description although the note has a summary {lead!r}")
+        if probs:
+            pop_bad.append(f"{slug}: " + "; ".join(probs))
+        if slug in ("wodin", "strong-period", "deepr"):
+            pop_examples.append(f"{slug}: [{h4}] {p}")
+    print("preview examples:\n  " + "\n  ".join(pop_examples))
+    check("slider", "preview cards show the subtitle and a short description from the note (no title repeat, no "
+          "placeholder, about 140 characters)", not pop_bad and pop_examples, "\n".join(pop_bad))
     redirect = re.search(r"<script>\(function\(\)\{var s=\[([^\]]*)\]", fn_html)
     red_ok = bool(redirect) and re.findall(r"'([a-z0-9-]+)'", redirect.group(1)) == order \
         and "location.replace('/field-notes/'+h+'/')" in fn_html
@@ -688,8 +739,16 @@ FN_SWAP_JS = """() => {
   });
   const tl = document.getElementById('fn-slider'), rail = tl.parentElement, rr = rail.getBoundingClientRect();
   const now = tl.querySelector('li.now'), nb = now && now.querySelector('.tl-btn').getBoundingClientRect();
-  const art = q('#fn-main .fn-read');
+  const art = q('#fn-main .fn-read'), main = q('#fn-main');
+  // phone/tablet accordion: where the article sits, and the open entry's header (its button) position
+  const ids = q('[id]').map(e => e.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+  const inline = main.length === 1 && !!now && main[0].parentElement === now && !main[0].hidden
+    && main[0].previousElementSibling && main[0].previousElementSibling.matches('.tl-btn, .tl-pop');
   return {path: location.pathname, marker: !!window.__fnMarker, headTop: r.getClientRects()[0].top,
+          entryTop: nb ? nb.top : null, inline, mains: main.length, dupIds: dup,
+          expandedLis: q('#fn-slider > li.expanded').map(l => l.dataset.entry),
+          expandedBtns: q('#fn-slider .tl-btn[aria-expanded="true"]').map(b => b.closest('li').dataset.entry),
+          besideRail: main.length === 1 && main[0].previousElementSibling === rail && !main[0].hidden,
           article: art[0] && art[0].dataset.entry, articles: art.length,
           now: q('#fn-slider > li.now').map(l => l.dataset.entry), active: q('#fn-slider > li.active').map(l => l.dataset.entry),
           open: q('#fn-slider > li.open').length, expanded: q('#fn-slider .tl-btn[aria-expanded="true"]').length,
@@ -1044,6 +1103,76 @@ FN_VERTICAL_JS = """() => {
 }"""
 
 
+FN_RAIL_FLOW_JS = """() => {
+  const r = document.querySelector('.fn-rail'), cs = getComputedStyle(r);
+  return {maxHeight: cs.maxHeight, overflowY: cs.overflowY, scrolls: r.scrollHeight > r.clientHeight + 1,
+          below: [...document.querySelectorAll('.fn-md > .fn-main')].length};
+}"""
+
+
+def fn_phone_checks(br, base, page, ctx, width, lo, hi, note_ok, wait_note):
+    """Phone/tablet accordion (up to 900px): the timeline flows with the page (no box of its own), Enter opens a note
+    inline, focus inside the article and the pointer leaving keep it open, and resizing to the two-column layout and
+    back keeps the current note."""
+    g = f"{width}px:"
+    page.goto(base + "/field-notes/wodin/", wait_until="networkidle")
+    page.evaluate("document.fonts.ready.then(() => true)")
+    page.wait_for_timeout(300)
+    flow = page.evaluate(FN_RAIL_FLOW_JS)
+    check("fn-browser", f"{g} phone: the timeline flows with the page (no max-height, no inner scrolling) and nothing "
+          "is left in the article area below it", flow == {"maxHeight": "none", "overflowY": "visible", "scrolls": False,
+                                                          "below": 0}, str(flow))
+    bad = []
+    # keyboard: Enter on another entry opens that note inline
+    page.evaluate("window.__fnMarker = 1")
+    page.locator('#fn-slider > li[data-entry="ruin"] > a.tl-btn').focus()
+    page.keyboard.press("Enter")
+    wait_note("ruin", "/field-notes/ruin/")
+    probs, s = note_ok("ruin", "/field-notes/ruin/")
+    if probs:
+        bad.append(f"Enter on ruin: {probs}")
+    # focus moving into the inline article keeps it open
+    page.locator("#fn-main .fn-pn a").first.focus()
+    page.wait_for_timeout(300)
+    s = page.evaluate(FN_SWAP_JS)
+    if s["expandedBtns"] != ["ruin"] or not s["inline"]:
+        bad.append(f"focus in the article closed it: {s['expandedBtns']} inline {s['inline']}")
+    # resize to the two-column layout: the article goes back beside the slider, previews work; and back again
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.wait_for_timeout(400)
+    s = page.evaluate(FN_SWAP_JS)
+    if not s["besideRail"] or s["expandedLis"] or s["article"] != "ruin" or s["now"] != ["ruin"]:
+        bad.append(f"resized to 1280: beside {s['besideRail']} expanded {s['expandedLis']} article {s['article']} now {s['now']}")
+    page.locator('#fn-slider > li[data-entry="deepr"] > a.tl-btn').focus()
+    page.wait_for_timeout(400)
+    pop = page.evaluate(FN_POP_JS, "deepr")
+    if not pop_ok(pop):
+        bad.append(f"resized to 1280: no floating preview on focus {pop}")
+    page.evaluate("document.activeElement.blur()")
+    page.set_viewport_size({"width": width, "height": 900})
+    page.wait_for_timeout(400)
+    s = page.evaluate(FN_SWAP_JS)
+    if not s["inline"] or s["expandedBtns"] != ["ruin"] or s["article"] != "ruin" or page.evaluate(FN_ANY_POP_VISIBLE_JS):
+        bad.append(f"resized back to {width}: inline {s['inline']} expanded {s['expandedBtns']} article {s['article']}")
+    check("fn-browser", f"{g} phone: Enter opens a note inline; focus in the article keeps it open; resizing to two "
+          "columns and back keeps the current note (article beside the slider with previews, then inline again)",
+          not bad, "\n".join(bad))
+    # a narrow window with a mouse: hovering the article and leaving the slider keep it open, and focus stays in it
+    mctx = br.new_context(viewport={"width": 800, "height": 900})
+    mp = mctx.new_page()
+    mp.goto(base + "/field-notes/deepr/", wait_until="networkidle")
+    mp.wait_for_timeout(300)
+    mp.locator("#fn-main .fn-pn a").first.focus()
+    box = mp.locator("#fn-main .fn-read").bounding_box()
+    mp.mouse.move(box["x"] + 40, box["y"] + 40); mp.wait_for_timeout(200)
+    mp.mouse.move(795, 5); mp.wait_for_timeout(300)
+    s = mp.evaluate(FN_SWAP_JS)
+    focus_in = mp.evaluate("document.getElementById('fn-main').contains(document.activeElement)")
+    mctx.close()
+    check("fn-browser", "800px (mouse): the inline article stays open when the pointer leaves, and focus stays in it",
+          s["inline"] and s["expandedBtns"] == ["deepr"] and focus_in, f"{s['inline']} {s['expandedBtns']} focus {focus_in}")
+
+
 def fn_browser_checks(br, base, width):
     """Field Notes slider behaviour: selection navigates, redirects, previews, no page jump."""
     touch = width <= 600
@@ -1079,15 +1208,28 @@ def fn_browser_checks(br, base, width):
         probs = []
         if not s["marker"]: probs.append("full page reload")
         if s["path"] != path or s["article"] != slug or s["articles"] != 1: probs.append("article/path")
-        if s["now"] != [slug] or s["active"] != [slug] or s["open"] or s["expanded"]:
-            probs.append("slider now/active/open")
+        if touch:
+            # phone accordion: the note is open inline under its own entry, which sits near the top
+            if s["now"] != [slug] or s["active"] != [slug] or s["open"]:
+                probs.append("slider now/active/open")
+            if s["expandedLis"] != [slug] or s["expandedBtns"] != [slug]:
+                probs.append(f"expanded {s['expandedLis']} aria-expanded {s['expandedBtns']}, expected only {slug}")
+            if not s["inline"] or s["mains"] != 1 or s["dupIds"]:
+                probs.append(f"article not inline under its entry (inline {s['inline']}, #fn-main x{s['mains']}, "
+                             f"duplicate ids {s['dupIds'][:3]})")
+            if s["entryTop"] is None or not lo <= s["entryTop"] <= hi + 6:
+                probs.append(f"entry top {s['entryTop']} not in {lo}-{hi + 6}")
+        else:
+            if s["now"] != [slug] or s["active"] != [slug] or s["open"] or s["expanded"]:
+                probs.append("slider now/active/open")
+            if not s["besideRail"]: probs.append("article pane is not beside the slider")
         if s["current"] != [[slug, "page" if own else "true"]]: probs.append(f"aria-current {s['current']}")
         if s["title"].strip() != fp.title.strip() or s["titles"] != 1: probs.append("title")
         if s["meta"] != fp.meta: probs.append("meta differs: " + ", ".join(
             sorted(k for k in set(s["meta"]) | set(fp.meta) if s["meta"].get(k) != fp.meta.get(k))))
         if s["canonical"] != want_canon: probs.append(f"canonical {s['canonical']}")
         if s["heroH1"] != (not own) or s["h1s"] != 1: probs.append("hero heading / single h1")
-        if not lo <= s["headTop"] <= hi: probs.append(f"header text top {s['headTop']} not in {lo}-{hi}")
+        if not touch and not lo <= s["headTop"] <= hi: probs.append(f"header text top {s['headTop']} not in {lo}-{hi}")
         if not s["nowVisible"]: probs.append("current entry not visible in the slider box")
         if rail_top is not None and abs(s["rail"] - rail_top) > 1: probs.append(f"slider scroll {s['rail']} != {rail_top}")
         return probs, s
@@ -1107,6 +1249,11 @@ def fn_browser_checks(br, base, width):
     for _ in range(3):
         cand = page.evaluate(FN_VISIBLE_JS)
         cand = [c for c in cand if c[0] not in picked]
+        if not cand and touch:
+            # phone: the open article fills the screen under its entry; the entries above it are a short scroll up
+            page.evaluate("window.scrollBy(0, -260)")
+            page.wait_for_timeout(200)
+            cand = [c for c in page.evaluate(FN_VISIBLE_JS) if c[0] not in picked]
         if not cand:
             sel_bad.append("no visible slider entry to select"); break
         slug, x, y = cand[0]
@@ -1119,16 +1266,33 @@ def fn_browser_checks(br, base, width):
     hl3 = page.evaluate("history.length")
     if hl3 != hl0 + len(picked):
         sel_bad.append(f"history.length {hl0} -> {hl3} after {len(picked)} selections")
+    at_top = "the note opens inline under its entry, entry at the top" if touch else "Field Notes header at the top"
     check("fn-browser", f"{g} {act} on three notes ({', '.join(picked)}) swaps article and metadata without a reload, "
-          "one history entry each, slider scroll kept, Field Notes header at the top", not sel_bad, "\n".join(sel_bad))
+          f"one history entry each, slider scroll kept, {at_top}", not sel_bad, "\n".join(sel_bad))
 
     # selecting the note already shown: no new history entry
     cur = picked[-1] if picked else "wodin"
-    page.locator(f'#fn-slider > li[data-entry="{cur}"] > a.tl-btn').click()
+    cur_btn = page.locator(f'#fn-slider > li[data-entry="{cur}"] > a.tl-btn')
+    cur_btn.tap() if touch else cur_btn.click()
     page.wait_for_timeout(400)
     dup = page.evaluate("[history.length, location.pathname, !!window.__fnMarker]")
-    check("fn-browser", f"{g} selecting the current note again adds no history entry",
-          dup == [hl3, f"/field-notes/{cur}/", True], f"{dup} (history was {hl3})")
+    tog = ""
+    if touch:
+        # phone: tapping the open entry closes its inline article; tapping it again opens it at the top
+        closed = page.evaluate(FN_SWAP_JS)
+        cur_btn.tap()
+        page.wait_for_timeout(400)
+        opened = page.evaluate(FN_SWAP_JS)
+        dup2 = page.evaluate("[history.length, location.pathname, !!window.__fnMarker]")
+        ok_closed = closed["expandedBtns"] == [] and closed["expandedLis"] == [] and not closed["inline"]
+        ok_open = (opened["inline"] and opened["expandedBtns"] == [cur] and lo <= opened["entryTop"] <= hi + 6
+                   and dup2 == dup)
+        if not ok_closed or not ok_open:
+            tog = f"closed {closed['expandedBtns']} inline {closed['inline']}; reopened {opened['inline']} " \
+                  f"{opened['expandedBtns']} entry top {opened['entryTop']} history {dup2}"
+    check("fn-browser", f"{g} selecting the current note again adds no history entry"
+          + (" (phone: it closes the inline article, and a second tap opens it again at the top)" if touch else ""),
+          dup == [hl3, f"/field-notes/{cur}/", True] and not tog, f"{dup} (history was {hl3}) {tog}")
 
     # the article's Older link: swapped in place too; the slider box moves only if the new note is outside it
     order = page.evaluate("[...document.querySelectorAll('#fn-slider > li')].map(li => li.dataset.entry)")
@@ -1167,7 +1331,7 @@ def fn_browser_checks(br, base, width):
         wait_note(picked[0], f"/field-notes/{picked[0]}/")
         probs, s = note_ok(picked[0], f"/field-notes/{picked[0]}/")
         if probs: hist_bad.append(f"Forward to {picked[0]}: {probs}")
-    check("fn-browser", f"{g} Back/Forward swap the notes and the index in place with metadata, header at the top",
+    check("fn-browser", f"{g} Back/Forward swap the notes and the index in place with metadata, {at_top}",
           not hist_bad, "\n".join(hist_bad))
 
     # rapid selections: the latest wins even when an earlier response arrives later; one history entry
@@ -1284,6 +1448,7 @@ def fn_browser_checks(br, base, width):
         shown = page.evaluate(FN_ANY_POP_VISIBLE_JS)
         check("fn-browser", f"{g} no preview pop-up on phone (tap opens the note) and focus does not move the slider items",
               not shown and before == after, f"shown {shown}\n{before}\n{after}")
+        fn_phone_checks(br, base, page, ctx, width, lo, hi, note_ok, wait_note)
 
     # old hash links: replaced by the note page (Back skips the hash URL); unknown hashes stay
     page.goto(base + "/about/", wait_until="networkidle")
@@ -1317,17 +1482,21 @@ def fn_browser_checks(br, base, width):
         p2.wait_for_timeout(400)
         s = p2.evaluate(FN_STATE_JS)
         sw = p2.evaluate(FN_SWAP_JS)
+        # what lands at the top: the Field Notes header (desktop) or the note's own entry, opened inline (phone)
+        top = sw["entryTop"] if touch else sw["headTop"]
         if s["now"] != want or s["article"] != want or not s["nowVisible"]:
             bad.append(f"{u}: {s}")
+        elif touch and (not sw["inline"] or sw["expandedBtns"] != [want] or sw["dupIds"]):
+            bad.append(f"{u}: phone: not opened inline under its entry {sw['inline']} {sw['expandedBtns']} {sw['dupIds'][:3]}")
         elif u == "/field-notes/" and s["scrollY"] != 0:
             bad.append(f"{u}: index not at the top, scrollY {s['scrollY']}")
         elif u.endswith("#contact"):
             c = p2.evaluate("[document.getElementById('contact').getBoundingClientRect().top, scrollY,"
                             " document.documentElement.scrollHeight - innerHeight]")
-            if not (abs(c[0]) <= 2 or c[1] >= c[2] - 2) or lo <= sw["headTop"] <= hi:
-                bad.append(f"{u}: #contact not respected {c}, header top {sw['headTop']}")
-        elif u != "/field-notes/" and not lo <= sw["headTop"] <= hi:
-            bad.append(f"{u}: header text top {sw['headTop']} not in {lo}-{hi}")
+            if not (abs(c[0]) <= 2 or c[1] >= c[2] - 2) or lo <= top <= hi:
+                bad.append(f"{u}: #contact not respected {c}, header/entry top {top}")
+        elif u != "/field-notes/" and not lo <= top <= (hi + 6 if touch else hi):
+            bad.append(f"{u}: {'entry' if touch else 'header text'} top {top} not in {lo}-{hi}")
         p2.close()
     # the main navigation's Field Notes link from a note page opens the index at the top
     p2 = ctx.new_page()
@@ -1339,7 +1508,7 @@ def fn_browser_checks(br, base, width):
     if ny != 0:
         bad.append(f"main nav -> /field-notes/: scrollY {ny}")
     p2.close()
-    check("fn-browser", f"{g} deep links and the #slug redirect land with the Field Notes header at the top; "
+    check("fn-browser", f"{g} deep links and the #slug redirect land with the {at_top.replace('the note opens', 'note open')}; "
           "/field-notes/ (direct or from the main nav) stays at the top; other #anchors respected", not bad, "\n".join(bad))
 
     # without JavaScript the slider entries are plain links to the note pages
@@ -1400,9 +1569,24 @@ MEASURE_JS = """() => {
     heroDist = rng.getClientRects()[0].top - bottom;
     heroTextTop = top;
   }
+  // the hero box and where its text starts (page coordinates), and the contact footer's padding and inner gaps
+  let heroBox = null;
+  if (hero) {
+    const b = hero.getBoundingClientRect(), w = hero.querySelector('.wrap'), cs = getComputedStyle(w);
+    const t = e => Math.round((e.getBoundingClientRect().top + scrollY) * 10) / 10;
+    heroBox = {top: Math.round((b.top + scrollY) * 10) / 10, h: Math.round(b.height * 10) / 10, left: b.left, w: b.width,
+               eyebrow: t(hero.querySelector('.eyebrow')), title: t(hero.querySelector('h1, .hero-h1')),
+               pad: [cs.paddingTop, cs.paddingBottom]};
+  }
+  const cw = document.querySelector('#contact .wrap'), ccs = getComputedStyle(cw);
+  const px = (s, k) => { const e = cw.querySelector(s); return e ? parseFloat(getComputedStyle(e)[k]) : null; };
+  const contact = {pt: parseFloat(ccs.paddingTop), pb: parseFloat(ccs.paddingBottom),
+                   gaps: [px(':scope > .eyebrow', 'marginBottom'), px('h2', 'marginBottom'), px('h2 + p', 'marginBottom'),
+                          px('.foot-next', 'marginBottom'), px('.contact-copy', 'marginTop')],
+                   last: cw.lastElementChild && cw.lastElementChild.className};
   return {gap: r.top - ref, left: r.left, top: r.top,
           side: side ? side.getBoundingClientRect().top : null, pillars,
-          heroDist, heroTextTop, navBottom: nav.getBoundingClientRect().bottom};
+          heroDist, heroTextTop, navBottom: nav.getBoundingClientRect().bottom, heroBox, contact};
 }"""
 LAYOUT_PAGES = ("/", "/field-notes/", "/about/", "/field-notes/wodin/", "/404.html")
 LAYOUT_WIDTHS = (1440, 1280, 1100, 1024, 1000, 900, 760, 601, 600, 480, 390, 360, 320)
@@ -1413,6 +1597,7 @@ HERO_DIST_PHONE = (36, 48)
 
 def layout_checks(br, base):
     gap_bad, left_bad, side_bad, hero_bad, nav_bad, pil_bad, report = [], [], [], [], [], [], {}
+    same_bad, contact_bad = [], []
     for width in LAYOUT_WIDTHS:
         want = 20 if width <= 600 else 28
         ctx = br.new_context(viewport={"width": width, "height": 900})
@@ -1441,11 +1626,30 @@ def layout_checks(br, base):
                               or max(p["top"] for p in pil) - min(p["top"] for p in pil) > 1):
             pil_bad.append(f"{width}px: pillar cards not equal height in one row {pil}")
         lo, hi = HERO_DIST_PHONE if width <= 600 else HERO_DIST_DESKTOP
+        # one hero size: same box, padding and eyebrow/title positions on every hero page
+        boxes = {u: m[u]["heroBox"] for u in HERO_PAGES}
+        ref = boxes["/field-notes/"]
+        for u, b in boxes.items():
+            if not b or not ref or any(abs(b[k] - ref[k]) > 0.5 for k in ("top", "h", "left", "w", "eyebrow", "title")) \
+                    or b["pad"] != ref["pad"]:
+                same_bad.append(f"{width}px {u}: {b} != /field-notes/ {ref}")
+        # contact footer: 44px top and bottom (30px phone), tight inner gaps, the copyright last
+        want_pad = 30 if width <= 600 else 44
+        for u, v in m.items():
+            c = v["contact"]
+            if abs(c["pt"] - want_pad) > 0.5 or abs(c["pb"] - want_pad) > 0.5 or None in c["gaps"] \
+                    or max(c["gaps"]) > 19 or c["last"] != "contact-copy":
+                contact_bad.append(f"{width}px {u}: {c}")
         for u in HERO_PAGES:
             v = m[u]
             if v["heroDist"] is None:
                 hero_bad.append(f"{width}px {u}: no hero"); continue
-            if not lo <= v["heroDist"] <= hi:
+            # home has no offer line: in the same hero box its last line sits higher by that line's height, so its
+            # distance is the other pages' plus that difference (checked through the shared box above)
+            if u == "/":
+                if not lo <= v["heroDist"] <= hi + 80:
+                    hero_bad.append(f"{width}px {u}: last hero line to first content {v['heroDist']:.1f} not in {lo}-{hi + 80}")
+            elif not lo <= v["heroDist"] <= hi:
                 hero_bad.append(f"{width}px {u}: last hero line to first content {v['heroDist']:.1f} not in {lo}-{hi}")
             if v["heroTextTop"] < v["navBottom"]:
                 nav_bad.append(f"{width}px {u}: hero text top {v['heroTextTop']:.1f} < nav bottom {v['navBottom']:.1f}")
@@ -1455,7 +1659,15 @@ def layout_checks(br, base):
     for w in (1280, 390):
         print(f"layout {w}px: " + ", ".join(f"{u} gap {v['gap']:.1f} x {v['left']:.1f}" for u, v in report[w].items()))
     for w in (1440, 1280, 1024, 390):
-        print(f"hero {w}px: " + ", ".join(f"{u} text->content {report[w][u]['heroDist']:.1f}" for u in HERO_PAGES))
+        print(f"hero {w}px: " + ", ".join(f"{u} text->content {report[w][u]['heroDist']:.1f} height "
+                                          f"{report[w][u]['heroBox']['h']}" for u in HERO_PAGES))
+    for w in (1280, 390):
+        print(f"contact {w}px: " + ", ".join(f"{u} {report[w][u]['contact']['pt']:.0f}/{report[w][u]['contact']['pb']:.0f}"
+                                             for u in LAYOUT_PAGES))
+    check("layout", f"one hero size: hero box, padding, eyebrow and title positions identical on {len(HERO_PAGES)} hero "
+          f"pages at {len(LAYOUT_WIDTHS)} widths", not same_bad, "\n".join(same_bad))
+    check("layout", f"contact footer padding 44px desktop / 30px phone, inner gaps at most 19px, copyright last "
+          f"({len(LAYOUT_PAGES)} pages x {len(LAYOUT_WIDTHS)} widths)", not contact_bad, "\n".join(contact_bad))
     check("layout", f"last hero line to first content is {HERO_DIST_DESKTOP[0]}-{HERO_DIST_DESKTOP[1]}px desktop, "
           f"{HERO_DIST_PHONE[0]}-{HERO_DIST_PHONE[1]}px phone ({len(HERO_PAGES)} hero pages x {len(LAYOUT_WIDTHS)} widths)",
           not hero_bad, "\n".join(hero_bad))

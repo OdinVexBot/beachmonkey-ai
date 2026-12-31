@@ -464,8 +464,19 @@ footer.site-footer .contact .contact-copy{max-width:none;margin:2rem 0 0;font-fa
 }
 @media (max-width:900px){
   .fn-md{grid-template-columns:minmax(0,1fr);gap:1.6rem}
-  /* phone/tablet: the same vertical timeline, in a box of its own so the article is not pushed far down */
-  .fn-rail{position:static;max-height:min(24rem,52vh);border-bottom:1px solid var(--line)}
+  /* phone/tablet: the vertical timeline flows with the page like the About career timeline (no box of its own,
+     no inner scrolling); the slider script opens the chosen note's article inline under its entry, accordion-style */
+  .fn-rail{position:static;max-height:none;overflow:visible}
+  /* the inline article: one #fn-main, moved into the open entry; the career rules for list items and <b> labels
+     must not reach into it */
+  .fn-slider .fn-main{margin:.7rem 0 .4rem;padding:0 0 0 1.2rem;color:var(--ink);cursor:auto}
+  .fn-slider .fn-main[hidden]{display:none}
+  .fn-slider .fn-main li{position:static;padding:0;color:inherit}
+  .fn-slider .fn-main li::before{content:none;display:none}
+  .fn-slider .fn-main b{display:inline;color:inherit;font:inherit;font-weight:700;letter-spacing:normal;text-transform:none}
+  .fn-slider .fn-main .fn-pn{margin-top:1.6rem;padding-top:1.1rem}
+  .fn-slider .fn-main .fn-pn b{display:block;font-family:var(--f-head);font-size:.92rem;line-height:1.35;color:var(--ink)}
+  .fn-slider li.expanded>.tl-btn{background:rgba(94,234,212,.07);border-color:rgba(94,234,212,.35);color:var(--ink)}
 }
 /* ==== page-start spacing + home alignment (2026-12-30) ==== */
 section.block.a3-first{padding-top:28px}
@@ -485,6 +496,40 @@ section.block.a3-first{padding-top:28px}
  .hero .wrap{padding-bottom:14px}
 }
 /* ==== end hero bottom spacing ==== */
+/* ==== one hero size on every page (2026-12-30) ==== */
+/* Every hero (home, Field Notes, notes, About) is the same height: room for the tallest hero text (eyebrow, two-line
+   title, two-line tagline, offer line), with the text top-aligned, so the banner, eyebrow and title sit in exactly
+   the same place on every page. The line counts follow the narrow-screen wrapping of that text. */
+:root{--hero-pt:8.5rem;--hero-pb:22px;--hero-title:clamp(2.1rem,5.2vw,4.1rem);--hero-eb-lines:1;--hero-title-lines:2;--hero-tag-lines:2;--hero-offer-lines:1}
+.hero{align-items:flex-start;min-height:calc(var(--hero-pt) + var(--hero-eb-lines)*1.287rem + 1rem + var(--hero-title-lines)*1.15*var(--hero-title) + 1.6rem + var(--hero-tag-lines)*1.65*clamp(1.1rem,1.8vw,1.4rem) + .6rem + var(--hero-offer-lines)*1.7325rem + var(--hero-pb))}
+.hero .wrap{padding-top:var(--hero-pt);padding-bottom:var(--hero-pb)}
+@media(max-width:600px){:root{--hero-pt:9rem;--hero-pb:14px;--hero-title:1.8rem}}
+@media(max-width:392px){:root{--hero-eb-lines:2}}
+@media(max-width:358px){:root{--hero-offer-lines:2}}
+@media(max-width:355px){:root{--hero-title-lines:3}}
+@media(max-width:319px){:root{--hero-tag-lines:3}}
+@media(max-width:313px){:root{--hero-title-lines:4}}
+/* ==== end one hero size ==== */
+/* ==== compact contact footer (2026-12-30) ==== */
+footer.site-footer .contact .wrap{padding:44px 0}
+footer.site-footer .contact .wrap>.eyebrow{margin:0 0 .6rem}
+footer.site-footer .contact h2{margin:0 0 .6rem}
+footer.site-footer .contact h2+p{margin:0 0 1.1rem}
+footer.site-footer .contact .foot-next{margin:0 0 1.1rem;padding:.8rem 0 .9rem}
+footer.site-footer .contact .foot-next .eyebrow{margin:0 0 .55rem}
+footer.site-footer .contact .foot-next .steps{gap:.8rem}
+footer.site-footer .contact .foot-next .steps h3{margin:.1rem 0 .15rem}
+footer.site-footer .contact .contact-copy{margin:1.1rem 0 0}
+@media(max-width:760px){footer.site-footer .contact .foot-next .steps{gap:.6rem}}
+@media(max-width:600px){
+ footer.site-footer .contact .wrap{padding:30px 0}
+ footer.site-footer .contact .wrap>.eyebrow{margin-bottom:.5rem}
+ footer.site-footer .contact h2{margin-bottom:.5rem}
+ footer.site-footer .contact h2+p{margin-bottom:.9rem}
+ footer.site-footer .contact .foot-next{margin-bottom:.9rem;padding:.7rem 0 .75rem}
+ footer.site-footer .contact .contact-copy{margin-top:.9rem}
+}
+/* ==== end compact contact footer ==== */
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -503,91 +548,91 @@ section.block.a3-first{padding-top:28px}
 <section class="block a3-first" id="field-notes"><div class="wrap"><div class="sec-head" id="fn-head"><p class="eyebrow">Field Notes</p><h2>What the builds taught me.</h2><p class="lead">A timeline of the builds, the lessons they hold for a small business, and the story of the journey through AI, in order.</p></div><div class="fn-md"><nav aria-label="Field Notes timeline" class="fn-rail"><ol aria-label="Field Notes, newest first" class="timeline fn-slider" id="fn-slider">
 <li data-entry="progress-not-peaks" class="now active">
 <a aria-controls="fnp-progress-not-peaks" aria-expanded="false" aria-current="page" class="tl-btn" href="/field-notes/progress-not-peaks/"><b>Coming soon</b>Progress, Not Peaks</a>
-<div aria-label="Progress, Not Peaks: preview" class="tl-pop" id="fnp-progress-not-peaks" role="region"><div><h4>Progress, Not Peaks</h4><p>Full article coming soon.</p></div></div>
+<div aria-label="Progress, Not Peaks: preview" class="tl-pop" id="fnp-progress-not-peaks" role="region"><div><h4>Progress, Not Peaks</h4></div></div>
 </li>
 <li data-entry="strong-period">
 <a aria-controls="fnp-strong-period" aria-expanded="false" class="tl-btn" href="/field-notes/strong-period/"><b>December 18, 2026</b>Strong, Period</a>
-<div aria-label="Strong, Period: preview" class="tl-pop" id="fnp-strong-period" role="region"><div><h4>Strong, Period</h4><p>Starting Strength Training for Men Over 50</p></div></div>
+<div aria-label="Strong, Period: preview" class="tl-pop" id="fnp-strong-period" role="region"><div><h4>Starting Strength Training for Men Over 50</h4><p>Odin Anderson on starting strength training after 50: set a functional goal, find a crew, get good coaching, and make recovery part of the plan.</p></div></div>
 </li>
 <li data-entry="starship-fleet-tracker">
 <a aria-controls="fnp-starship-fleet-tracker" aria-expanded="false" class="tl-btn" href="/field-notes/starship-fleet-tracker/"><b>December 5, 2026</b>Starship Fleet Tracker</a>
-<div aria-label="Starship Fleet Tracker: preview" class="tl-pop" id="fnp-starship-fleet-tracker" role="region"><div><h4>Starship Fleet Tracker</h4><p>A Starship View You Can Trust</p></div></div>
+<div aria-label="Starship Fleet Tracker: preview" class="tl-pop" id="fnp-starship-fleet-tracker" role="region"><div><h4>A Starship View You Can Trust</h4><p>I&#x27;m a SpaceX fan and couldn&#x27;t find one view of where every Starship stood, so I built one.</p></div></div>
 </li>
 <li data-entry="wodin">
 <a aria-controls="fnp-wodin" aria-expanded="false" class="tl-btn" href="/field-notes/wodin/"><b>September 14, 2026</b>WODin</a>
-<div aria-label="WODin: preview" class="tl-pop" id="fnp-wodin" role="region"><div><h4>WODin</h4><p>A Workout App With No Server</p></div></div>
+<div aria-label="WODin: preview" class="tl-pop" id="fnp-wodin" role="region"><div><h4>A Workout App With No Server</h4><p>I got tired of getting my training plan as text, taking notes by hand while I trained, and retyping it all for my coach.</p></div></div>
 </li>
 <li data-entry="galactic-colonization-simulator">
 <a aria-controls="fnp-galactic-colonization-simulator" aria-expanded="false" class="tl-btn" href="/field-notes/galactic-colonization-simulator/"><b>September 3, 2026</b>Galactic Colonization Simulator</a>
-<div aria-label="Galactic Colonization Simulator: preview" class="tl-pop" id="fnp-galactic-colonization-simulator" role="region"><div><h4>Galactic Colonization Simulator</h4><p>So Where Is Everybody?</p></div></div>
+<div aria-label="Galactic Colonization Simulator: preview" class="tl-pop" id="fnp-galactic-colonization-simulator" role="region"><div><h4>So Where Is Everybody?</h4><p>This started as a long AI chat about modeling extraterrestrial life, from evolution rates to expansion and colonization, and became a dashboard.</p></div></div>
 </li>
 <li data-entry="flock-to-your-business">
 <a aria-controls="fnp-flock-to-your-business" aria-expanded="false" class="tl-btn" href="/field-notes/flock-to-your-business/"><b>Coming soon</b>From My Flock to Your Business</a>
-<div aria-label="From My Flock to Your Business: preview" class="tl-pop" id="fnp-flock-to-your-business" role="region"><div><h4>From My Flock to Your Business</h4><p>How the patterns I built for myself became individual training and small-business work, especially for teams…</p></div></div>
+<div aria-label="From My Flock to Your Business: preview" class="tl-pop" id="fnp-flock-to-your-business" role="region"><div><p>How the patterns I built for myself became individual training and small-business work, especially for teams that hand tasks out to people.</p></div></div>
 </li>
 <li data-entry="spreading-the-bug">
 <a aria-controls="fnp-spreading-the-bug" aria-expanded="false" class="tl-btn" href="/field-notes/spreading-the-bug/"><b>Coming soon</b>Spreading the Bug</a>
-<div aria-label="Spreading the Bug: preview" class="tl-pop" id="fnp-spreading-the-bug" role="region"><div><h4>Spreading the Bug</h4><p>How I got friends excited about AI agents and onto OpenClaw, then moved them to Grok Bot, and what it changed…</p></div></div>
+<div aria-label="Spreading the Bug: preview" class="tl-pop" id="fnp-spreading-the-bug" role="region"><div><p>How I got friends excited about AI agents and onto OpenClaw, then moved them to Grok Bot, and what it changed for them.</p></div></div>
 </li>
 <li data-entry="teaching-agents-to-talk">
 <a aria-controls="fnp-teaching-agents-to-talk" aria-expanded="false" class="tl-btn" href="/field-notes/teaching-agents-to-talk/"><b>Coming soon</b>Teaching Agents to Talk to Systems That Weren&#x27;t Built for Them</a>
-<div aria-label="Teaching Agents to Talk to Systems That Weren&#x27;t Built for Them: preview" class="tl-pop" id="fnp-teaching-agents-to-talk" role="region"><div><h4>Teaching Agents to Talk to Systems That Weren&#x27;t Built for Them</h4><p>Why I built my own MCP edge server and an agent-to-agent server, with agents querying MetaMuse for Facebook…</p></div></div>
+<div aria-label="Teaching Agents to Talk to Systems That Weren&#x27;t Built for Them: preview" class="tl-pop" id="fnp-teaching-agents-to-talk" role="region"><div><p>Why I built my own MCP edge server and an agent-to-agent server, with agents querying MetaMuse for Facebook as the example.</p></div></div>
 </li>
 <li data-entry="builders-build-directors-direct">
 <a aria-controls="fnp-builders-build-directors-direct" aria-expanded="false" class="tl-btn" href="/field-notes/builders-build-directors-direct/"><b>Coming soon</b>Builders Build, Directors Direct</a>
-<div aria-label="Builders Build, Directors Direct: preview" class="tl-pop" id="fnp-builders-build-directors-direct" role="region"><div><h4>Builders Build, Directors Direct</h4><p>How my director of development agent, Forge, plans and coordinates the work but never codes, handing it to…</p></div></div>
+<div aria-label="Builders Build, Directors Direct: preview" class="tl-pop" id="fnp-builders-build-directors-direct" role="region"><div><p>How my director of development agent, Forge, plans and coordinates the work but never codes, handing it to command-line coding agents on the dev box.</p></div></div>
 </li>
 <li data-entry="ai-coaching-team">
 <a aria-controls="fnp-ai-coaching-team" aria-expanded="false" class="tl-btn" href="/field-notes/ai-coaching-team/"><b>Coming soon</b>My AI Coaching Team</a>
-<div aria-label="My AI Coaching Team: preview" class="tl-pop" id="fnp-ai-coaching-team" role="region"><div><h4>My AI Coaching Team</h4><p>How a workout agent writes and reviews my daily training while a nutrition agent keeps me accountable, and…</p></div></div>
+<div aria-label="My AI Coaching Team: preview" class="tl-pop" id="fnp-ai-coaching-team" role="region"><div><p>How a workout agent writes and reviews my daily training while a nutrition agent keeps me accountable, and both keep my dashboards current.</p></div></div>
 </li>
 <li data-entry="private-network">
 <a aria-controls="fnp-private-network" aria-expanded="false" class="tl-btn" href="/field-notes/private-network/"><b>Coming soon</b>A Private Core and a Dumb Edge</a>
-<div aria-label="A Private Core and a Dumb Edge: preview" class="tl-pop" id="fnp-private-network" role="region"><div><h4>A Private Core and a Dumb Edge</h4><p>Private network architecture</p></div></div>
+<div aria-label="A Private Core and a Dumb Edge: preview" class="tl-pop" id="fnp-private-network" role="region"><div><h4>Private network architecture</h4><p>How everything runs on a private network, with a deliberately bare edge server that holds only published code and nothing else.</p></div></div>
 </li>
 <li data-entry="human-in-the-loop">
 <a aria-controls="fnp-human-in-the-loop" aria-expanded="false" class="tl-btn" href="/field-notes/human-in-the-loop/"><b>Coming soon</b>Meet Me Where I&#x27;m At</a>
-<div aria-label="Meet Me Where I&#x27;m At: preview" class="tl-pop" id="fnp-human-in-the-loop" role="region"><div><h4>Meet Me Where I&#x27;m At</h4><p>Human in the loop: agents meet him where he&#x27;s at</p></div></div>
+<div aria-label="Meet Me Where I&#x27;m At: preview" class="tl-pop" id="fnp-human-in-the-loop" role="region"><div><h4>Human in the loop: agents meet him where he&#x27;s at</h4><p>How I keep a human in the loop by surfacing agent work in the tools I already use, and building my own when those fall short.</p></div></div>
 </li>
 <li data-entry="grok-bot-switch">
 <a aria-controls="fnp-grok-bot-switch" aria-expanded="false" class="tl-btn" href="/field-notes/grok-bot-switch/"><b>Late June – July 2026</b>Firing Myself as Sysadmin</a>
-<div aria-label="Firing Myself as Sysadmin: preview" class="tl-pop" id="fnp-grok-bot-switch" role="region"><div><h4>Firing Myself as Sysadmin</h4><p>The switch to Grok Bot</p></div></div>
+<div aria-label="Firing Myself as Sysadmin: preview" class="tl-pop" id="fnp-grok-bot-switch" role="region"><div><h4>The switch to Grok Bot</h4><p>How the switch to Grok Bot in late June and July 2026 kept the same flock while handing back the 80% of my time that had gone to keeping it running.</p></div></div>
 </li>
 <li data-entry="personal-context-repo">
 <a aria-controls="fnp-personal-context-repo" aria-expanded="false" class="tl-btn" href="/field-notes/personal-context-repo/"><b>Coming soon</b>The Day My Agents&#x27; Memory Became Mine</a>
-<div aria-label="The Day My Agents&#x27; Memory Became Mine: preview" class="tl-pop" id="fnp-personal-context-repo" role="region"><div><h4>The Day My Agents&#x27; Memory Became Mine</h4><p>The sentinel event: personal context repo</p></div></div>
+<div aria-label="The Day My Agents&#x27; Memory Became Mine: preview" class="tl-pop" id="fnp-personal-context-repo" role="region"><div><h4>The sentinel event: personal context repo</h4><p>How moving servers pushed me to pull everything my agents knew about me into one personal context I own, and why that changed everything…</p></div></div>
 </li>
 <li data-entry="vrp-offer-modeler">
 <a aria-controls="fnp-vrp-offer-modeler" aria-expanded="false" class="tl-btn" href="/field-notes/vrp-offer-modeler/"><b>May 5, 2026</b>VRP Offer Modeler</a>
-<div aria-label="VRP Offer Modeler: preview" class="tl-pop" id="fnp-vrp-offer-modeler" role="region"><div><h4>VRP Offer Modeler</h4><p>Is the Package Enough?</p></div></div>
+<div aria-label="VRP Offer Modeler: preview" class="tl-pop" id="fnp-vrp-offer-modeler" role="region"><div><h4>Is the Package Enough?</h4><p>I retired from Microsoft under its voluntary retirement program, and I built this tool to think that decision through.</p></div></div>
 </li>
 <li data-entry="spacecraft-flight-simulator">
 <a aria-controls="fnp-spacecraft-flight-simulator" aria-expanded="false" class="tl-btn" href="/field-notes/spacecraft-flight-simulator/"><b>April 17, 2026</b>Spacecraft Flight Simulator</a>
-<div aria-label="Spacecraft Flight Simulator: preview" class="tl-pop" id="fnp-spacecraft-flight-simulator" role="region"><div><h4>Spacecraft Flight Simulator</h4><p>From a Chat to a Flight Plan</p></div></div>
+<div aria-label="Spacecraft Flight Simulator: preview" class="tl-pop" id="fnp-spacecraft-flight-simulator" role="region"><div><h4>From a Chat to a Flight Plan</h4><p>Project Hail Mary got me curious about the brachistochrone: accelerate halfway, flip, and decelerate the rest of the way.</p></div></div>
 </li>
 <li data-entry="ruin">
 <a aria-controls="fnp-ruin" aria-expanded="false" class="tl-btn" href="/field-notes/ruin/"><b>February 1, 2026</b>Ruin</a>
-<div aria-label="Ruin: preview" class="tl-pop" id="fnp-ruin" role="region"><div><h4>Ruin</h4><p>The Dark Chronicler</p></div></div>
+<div aria-label="Ruin: preview" class="tl-pop" id="fnp-ruin" role="region"><div><h4>The Dark Chronicler</h4><p>Ruin was born during a Dry January, when I wanted a way to complain about it that was tragically epic.</p></div></div>
 </li>
 <li data-entry="deepr">
 <a aria-controls="fnp-deepr" aria-expanded="false" class="tl-btn" href="/field-notes/deepr/"><b>January 6, 2026</b>DeepR</a>
-<div aria-label="DeepR: preview" class="tl-pop" id="fnp-deepr" role="region"><div><h4>DeepR</h4><p>Make the Models Argue</p></div></div>
+<div aria-label="DeepR: preview" class="tl-pop" id="fnp-deepr" role="region"><div><h4>Make the Models Argue</h4><p>Ask one AI model a hard question and you get one confident answer. I built DeepR to compare models and test mixture-of-experts patterns.</p></div></div>
 </li>
 <li data-entry="first-flock">
 <a aria-controls="fnp-first-flock" aria-expanded="false" class="tl-btn" href="/field-notes/first-flock/"><b>January 2026</b>My First Flock</a>
-<div aria-label="My First Flock: preview" class="tl-pop" id="fnp-first-flock" role="region"><div><h4>My First Flock</h4><p>Back from treatment: the first flock</p></div></div>
+<div aria-label="My First Flock: preview" class="tl-pop" id="fnp-first-flock" role="region"><div><h4>Back from treatment: the first flock</h4><p>How ClawdBot (now OpenClaw) arrived in January 2026 and I built a flock of agents that&#x27;s still running, with their own server and their own…</p></div></div>
 </li>
 <li data-entry="kitchen-dashboard">
 <a aria-controls="fnp-kitchen-dashboard" aria-expanded="false" class="tl-btn" href="/field-notes/kitchen-dashboard/"><b>January 2026</b>Kitchen dashboard</a>
-<div aria-label="Kitchen dashboard: preview" class="tl-pop" id="fnp-kitchen-dashboard" role="region"><div><h4>Kitchen dashboard</h4><p>An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</p></div></div>
+<div aria-label="Kitchen dashboard: preview" class="tl-pop" id="fnp-kitchen-dashboard" role="region"><div><p>An AI-powered family calendar dashboard on a sideloaded Kindle Fire HD 10 in the kitchen.</p></div></div>
 </li>
 <li data-entry="deepseek-moment">
 <a aria-controls="fnp-deepseek-moment" aria-expanded="false" class="tl-btn" href="/field-notes/deepseek-moment/"><b>January 2025</b>The Reasoning Spark</a>
-<div aria-label="The Reasoning Spark: preview" class="tl-pop" id="fnp-deepseek-moment" role="region"><div><h4>The Reasoning Spark</h4><p>The DeepSeek moment</p></div></div>
+<div aria-label="The Reasoning Spark: preview" class="tl-pop" id="fnp-deepseek-moment" role="region"><div><h4>The DeepSeek moment</h4><p>How DeepSeek R1&#x27;s arrival in January 2025 turned me from an AI watcher back into a hands-on builder with a working chatbot.</p></div></div>
 </li>
 <li data-entry="dramatic-pause">
 <a aria-controls="fnp-dramatic-pause" aria-expanded="false" class="tl-btn" href="/field-notes/dramatic-pause/"><b>Late 2024 – December 2024</b>What My 12-Year-Old Self Knew</a>
-<div aria-label="What My 12-Year-Old Self Knew: preview" class="tl-pop" id="fnp-dramatic-pause" role="region"><div><h4>What My 12-Year-Old Self Knew</h4><p>The dramatic pause</p></div></div>
+<div aria-label="What My 12-Year-Old Self Knew: preview" class="tl-pop" id="fnp-dramatic-pause" role="region"><div><h4>The dramatic pause</h4><p>How cancer treatment in late 2024, and the recovery that followed in 2025, sent me back to science, math and technology, and off social media.</p></div></div>
 </li>
 </ol></nav>
 <div class="fn-main" id="fn-main"><article class="fn-read" data-entry="progress-not-peaks" id="article-progress-not-peaks">
@@ -625,14 +670,16 @@ section.block.a3-first{padding-top:28px}
       pop.style.left=left+'px'; pop.style.top=top+'px';
       pop.style.setProperty('--fn-arrow',Math.max(16,Math.min(h-16,mid-top))+'px');
     }
+    // on phone/tablet aria-expanded belongs to the inline article (see "phone/tablet: accordion" below), so the
+    // highlight and preview handling leave it alone there
     function set(li,open){
-      open=open&&wide.matches;
+      var w=wide.matches; open=open&&w;
       items.forEach(function(x){
         var on=x===li;
         if(on&&open) place(x);
         x.classList.toggle('active',on);
         x.classList.toggle('open',on&&open);
-        x.querySelector('.tl-btn').setAttribute('aria-expanded',String(on&&open));
+        if(w) x.querySelector('.tl-btn').setAttribute('aria-expanded',String(on&&open));
       });
     }
     // keep an open card beside its entry while the page or the slider box scrolls
@@ -666,7 +713,8 @@ section.block.a3-first{padding-top:28px}
     });
     tl.addEventListener('mouseleave',function(){
       if(!hoverable.matches) return;
-      if(tl.contains(document.activeElement)) document.activeElement.blur();
+      // (on phone/tablet the open note's article is inside the slider: focus in it stays where it is)
+      if(wide.matches&&tl.contains(document.activeElement)) document.activeElement.blur();
       reset();
     });
     tl.addEventListener('focusout',function(e){if(!tl.contains(e.relatedTarget)) reset()});
@@ -757,6 +805,50 @@ section.block.a3-first{padding-top:28px}
       }
       setY=window.pageYOffset;
     }
+
+    // ---- phone/tablet (up to 900px): accordion, like the About career slider on a phone ----
+    // The open note's article opens inline, directly under its entry: the page's single #fn-main (article and
+    // Newer/Older) is moved into that entry, so there is one article, no duplicate ids and nothing left in the area
+    // below the list. Tapping the open entry closes it; tapping another opens that note in its place. The page then
+    // settles with the opened entry at the top. On wider screens #fn-main goes back beside the slider.
+    var slot=rail.parentNode, shut=false;   // shut: the reader closed the current note's inline article
+    function narrow(){return !wide.matches}
+    function layout(){
+      var m=document.getElementById('fn-main'); if(!m) return;
+      var n=narrow();
+      if(!n){
+        if(m.parentNode!==slot||m.previousElementSibling!==rail) slot.insertBefore(m,rail.nextSibling);
+        m.hidden=false;
+      }else{
+        if(home&&m.parentNode!==home) home.appendChild(m);
+        m.hidden=shut;
+      }
+      items.forEach(function(x){
+        var b=x.querySelector('.tl-btn'), on=n&&x===home&&!shut;
+        x.classList.toggle('expanded',on);
+        if(n){x.classList.remove('open'); b.setAttribute('aria-controls','fn-main'); b.setAttribute('aria-expanded',String(on));}
+        else{b.setAttribute('aria-controls','fnp-'+x.getAttribute('data-entry')); if(!x.classList.contains('open')) b.setAttribute('aria-expanded','false');}
+      });
+    }
+    // settle with the entry's header (its button) at the top: same margin and nav allowance as the Field Notes header
+    function toEntry(li){
+      var b=(li||home).querySelector('.tl-btn').getBoundingClientRect();
+      var m=window.matchMedia('(max-width:600px)').matches?10:14;
+      var y=Math.max(0,Math.round(b.top+window.pageYOffset-m-navOffset()));
+      if(Math.abs(window.pageYOffset-y)>2){
+        try{window.scrollTo({top:y,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,y)}
+      }
+      setY=window.pageYOffset;
+    }
+    function settle(){if(narrow()) toEntry(home); else toHead()}
+    layout();
+    function relayout(){
+      layout();
+      if(narrow()){if(tl.querySelector('li.open')) reset();}
+      else center();
+    }
+    if(wide.addEventListener) wide.addEventListener('change',relayout); else if(wide.addListener) wide.addListener(relayout);
+
     // the reader's own scrolling (wheel, touch drag, scroll keys, the scrollbar) wins over any pending settle
     function user(){userAt=Date.now()}
     window.addEventListener('wheel',user,{passive:true});
@@ -769,8 +861,8 @@ section.block.a3-first{padding-top:28px}
     });
 
     // direct loads and deep links of a note's page (its slider entry is aria-current="page") land with the header
-    // at the top; the index stays at the top. A hash naming another element on the page is respected, and so is
-    // the browser's own scroll restoration on Back/Forward into the page.
+    // at the top (phone/tablet: that note's entry, opened inline); the index stays at the top. A hash naming another
+    // element on the page is respected, and so is the browser's own scroll restoration on Back/Forward into the page.
     if(head&&home&&home.querySelector('.tl-btn[aria-current="page"]')){
       var h=location.hash.slice(1), navType='';
       try{h=decodeURIComponent(h)}catch(e){}
@@ -779,8 +871,8 @@ section.block.a3-first{padding-top:28px}
       if(!(h&&h!==head.id&&document.getElementById(h))&&!restores){
         var t0=Date.now();
         // fonts can still change the hero's height: settle again, unless the reader (or anything else) has scrolled
-        var again=function(){if(userAt<t0&&setY!==null&&Math.abs(window.pageYOffset-setY)<=2) toHead()};
-        toHead();
+        var again=function(){if(userAt<t0&&setY!==null&&Math.abs(window.pageYOffset-setY)<=2) settle()};
+        settle();
         if(document.fonts&&document.fonts.ready) document.fonts.ready.then(again);
         window.addEventListener('load',again);
       }
@@ -861,17 +953,18 @@ section.block.a3-first{padding-top:28px}
       var nm=document.importNode(doc.getElementById('fn-main'),true);
       main.parentNode.replaceChild(nm,main); main=nm;
       syncHead(doc); syncHero(doc); syncSlider(doc);
+      shut=false; layout();   // phone/tablet: the new note opens inline under its entry
       var art=main.querySelector('.fn-read'), ttl=art&&art.querySelector('.fn-title');
       live.textContent=ttl?ttl.textContent.trim():document.title;
       if(focused&&art){art.setAttribute('tabindex','-1'); try{art.focus({preventScroll:true})}catch(e){}}
-      if(userAt<t0) toHead();
+      if(userAt<t0) settle();
     }
     function go(url,push){
       var t0=Date.now(), my=++seq;   // the latest request wins
       if(ctl) ctl.abort();
       ctl=window.AbortController?new AbortController():null;
       if(push&&strip(url)===strip(here)){   // already showing this note: no fetch, no new history entry
-        ctl=null; reset(); if(userAt<t0) toHead(); return;
+        ctl=null; reset(); if(narrow()&&shut){shut=false; layout();} if(userAt<t0) settle(); return;
       }
       load(url).then(function(r){
         if(my!==seq) return;
@@ -891,8 +984,15 @@ section.block.a3-first{padding-top:28px}
       var url=new URL(a.href,location.href);
       if(url.origin!==location.origin||url.hash) return;
       e.preventDefault();
-      var li=a.closest('#fn-slider > li');
+      var li=a.classList.contains('tl-btn')?a.closest('#fn-slider > li'):null;
       if(li){quiet=li; set(li,false);}   // mark the entry as selected while its article loads
+      // phone/tablet: the open note's own entry closes its inline article, or opens it again (no new history entry)
+      if(li&&narrow()&&li===home&&strip(url.href)===strip(here)){
+        shut=!shut; layout();
+        if(!shut) toEntry(li);
+        else if(a.getBoundingClientRect().top<0) toEntry(li);   // closed from far down the article: back to the entry
+        return;
+      }
       go(url.href,true);
     });
     window.addEventListener('popstate',function(){
